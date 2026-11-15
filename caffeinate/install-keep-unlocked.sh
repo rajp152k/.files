@@ -1,5 +1,5 @@
 #!/bin/sh
-# Install a per-user AC/open-lid automatic-lock inhibitor.
+# Install a per-user AC automatic-lock inhibitor for an open lid or external display.
 set -eu
 source_dir=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)
 support="$HOME/Library/Application Support/KeepAwakeAC"
@@ -11,7 +11,7 @@ build=$(mktemp -d "$support/build.XXXXXX")
 trap 'rm -rf "$build"' EXIT HUP INT TERM
 
 xcrun clang -std=c11 -Wall -Wextra -Werror -O2 \
-    -framework CoreFoundation -framework IOKit \
+    -framework CoreFoundation -framework CoreGraphics -framework IOKit \
     "$source_dir/keep-unlocked.c" -o "$build/keep-unlocked"
 "$build/keep-unlocked" --exercise
 "$build/keep-unlocked" --status

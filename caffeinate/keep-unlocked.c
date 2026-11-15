@@ -1,8 +1,9 @@
-/* Keep automatic screen locking inactive on AC with the lid open.
- * Use native notifications so unplugging or closing the lid releases the
- * assertion. Renew a bounded assertion so a stuck process cannot hold it forever.
+/* Prevent automatic locking on AC with an open lid or an external display.
+ * Monitor power, lid, and display changes. Renew a bounded assertion so a stuck
+ * process cannot hold it forever.
  */
 #include <CoreFoundation/CoreFoundation.h>
+#include <CoreGraphics/CoreGraphics.h>
 #include <IOKit/IOKitLib.h>
 #include <IOKit/ps/IOPowerSources.h>
 #include <IOKit/ps/IOPSKeys.h>
@@ -37,6 +38,23 @@ static bool lid_open(void)
     return open;
 }
 
+static bool external_display_connected(void)
+{
+    CGDirectDisplayID displays[32];
+    uint32_t count = 0;
+    if (CGGetOnlineDisplayList(32, displays, &count) != kCGErrorSuccess)
+        return false;
+    for (uint32_t i = 0; i < count; ++i) {
+        if (!CGDisplayIsBuiltin(displays[i])) return true;
+    }
+    return false;
+}
+
+static bool should_prevent_lock(bool ac, bool open, bool external)
+{
+    return ac && (open || external);
+}
+
 static void release_activity(void)
 {
     if (activity != kIOPMNullAssertionID) {
@@ -45,16 +63,16 @@ static void release_activity(void)
     }
 }
 
-static void apply_policy(bool ac, bool open)
+static void apply_policy(bool ac, bool open, bool external)
 {
-    bool wanted = ac && open;
+    bool wanted = should_prevent_lock(ac, open, external);
     if (!wanted) {
         release_activity();
     } else if (activity == kIOPMNullAssertionID ||
                CFAbsoluteTimeGetCurrent() - renewed_at >= 30) {
         release_activity();
         IOReturn result = IOPMAssertionCreateWithDescription(
-            CFSTR("UserIsActive"), CFSTR("Keep unlocked: AC and lid open"),
+            CFSTR("UserIsActive"), CFSTR("Keep unlocked: AC and open lid or external display"),
             NULL, NULL, NULL, 60, kIOPMAssertionTimeoutActionRelease, &activity);
         if (result != kIOReturnSuccess) {
             fprintf(stderr, "Cannot declare user activity: 0x%x\n", result);
@@ -71,7 +89,7 @@ static void apply_policy(bool ac, bool open)
 static void refresh(void *context)
 {
     (void)context;
-    apply_policy(on_ac(), lid_open());
+    apply_policy(on_ac(), lid_open(), external_display_connected());
 }
 
 static void lid_changed(void *context, io_service_t service,
@@ -81,6 +99,13 @@ static void lid_changed(void *context, io_service_t service,
     (void)service;
     (void)argument;
     if (message == kIOPMMessageClamshellStateChange) refresh(NULL);
+}
+
+static void display_changed(CGDirectDisplayID display,
+                            CGDisplayChangeSummaryFlags flags, void *context)
+{
+    (void)display;
+    if (!(flags & kCGDisplayBeginConfigurationFlag)) refresh(context);
 }
 
 static void timer_fired(CFRunLoopTimerRef timer, void *context)
@@ -94,12 +119,22 @@ static void timer_fired(CFRunLoopTimerRef timer, void *context)
  */
 static int exercise(void)
 {
-    const bool states[][2] = {{true, true}, {true, false},
-                              {true, true}, {false, true}, {false, false}};
+    /* AC, open lid, external display, expected assertion state. */
+    const bool states[][4] = {
+        {true,  true,  false, true},
+        {true,  false, true,  true},
+        {true,  false, false, false},
+        {true,  true,  true,  true},
+        {false, true,  true,  false},
+        {true,  false, true,  true},
+        {false, false, true,  false},
+        {false, true,  false, false},
+        {false, false, false, false}
+    };
     for (size_t i = 0; i < sizeof(states) / sizeof(states[0]); ++i) {
-        apply_policy(states[i][0], states[i][1]);
+        apply_policy(states[i][0], states[i][1], states[i][2]);
         bool held = activity != kIOPMNullAssertionID;
-        if (held != (states[i][0] && states[i][1])) return EXIT_FAILURE;
+        if (held != states[i][3]) return EXIT_FAILURE;
     }
     puts("Assertion policy transitions passed");
     return EXIT_SUCCESS;
@@ -117,9 +152,11 @@ int main(int argc, char **argv)
     }
     if (argc == 2 && strcmp(argv[1], "--status") == 0) {
         bool ac = on_ac(), open = lid_open();
-        printf("AC=%s lid=%s prevent-auto-lock=%s\n",
+        bool external = external_display_connected();
+        printf("AC=%s lid=%s external-display=%s prevent-auto-lock=%s\n",
                ac ? "yes" : "no", open ? "open" : "closed",
-               ac && open ? "yes" : "no");
+               external ? "yes" : "no",
+               should_prevent_lock(ac, open, external) ? "yes" : "no");
         return EXIT_SUCCESS;
     }
     if (argc != 1) {
@@ -133,6 +170,11 @@ int main(int argc, char **argv)
             port, root_domain, kIOGeneralInterest, lid_changed, NULL,
             &notification) != KERN_SUCCESS) {
         fputs("Cannot register power/lid notifications\n", stderr);
+        return EXIT_FAILURE;
+    }
+    if (CGDisplayRegisterReconfigurationCallback(display_changed, NULL) !=
+        kCGErrorSuccess) {
+        fputs("Cannot register display notifications\n", stderr);
         return EXIT_FAILURE;
     }
     CFRunLoopRef loop = CFRunLoopGetCurrent();
