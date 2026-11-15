@@ -44,3 +44,6 @@ alk() { _a localgroup kill "$@" }
 alt() { _a localgroup tell "$@" }
 
 alias cwatch="watch -c 'script -q /dev/null autolith localgroup status'"
+
+# Markdown preview
+alias gg='go-grip'
