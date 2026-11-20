@@ -36,14 +36,6 @@ alias c23='clang --std=c23'
 _a() { command autolith --fullscreen --permissions full "$@" }
 
 a()   { _a "$@" }
-als() { _a localgroup status "$@" }
-alp() { _a localgroup pause "$@" }
-ala() { _a localgroup attach "$@" }
-ald() { _a localgroup detach "$@" }
-alk() { _a localgroup kill "$@" }
-alt() { _a localgroup tell "$@" }
-
-alias cwatch="watch -c 'script -q /dev/null autolith localgroup status'"
 
 # Markdown preview
 alias gg='go-grip'
