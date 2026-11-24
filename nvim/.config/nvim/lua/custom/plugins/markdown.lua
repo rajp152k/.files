@@ -17,6 +17,9 @@ require('render-markdown').setup {
         render_modes = true,
         anti_conceal = { enabled = false },
         pipe_table = { enabled = true, wrap = true },
+        win_options = {
+          concealcursor = { rendered = 'nciv' },
+        },
       },
     },
   },
