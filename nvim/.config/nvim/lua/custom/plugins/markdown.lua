@@ -46,6 +46,17 @@ require('render-markdown').setup {
   },
 }
 
+-- The pinned renderer reveals replacement rows at the cursor independently of
+-- anti_conceal. ACP chat is a read-only view, so keep those rows rendered too.
+-- This adapter uses the renderer's private updater API; check it on upgrades.
+local updater = require('render-markdown.core.ui').updater
+local hide_mark = updater.hide
+function updater:hide(extmark, range)
+  if vim.bo[self.buf].filetype == 'AgenticChat' and extmark:get().replace then
+    return false
+  end
+  return hide_mark(self, extmark, range)
+end
 require('markdown-table-wrap').setup {
   preview_mode = 'reader',
   auto_preview = true,
