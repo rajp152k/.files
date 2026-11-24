@@ -9,6 +9,17 @@ vim.pack.add {
 }
 
 require('render-markdown').setup {
+  file_types = { 'markdown', 'AgenticChat' },
+  -- Chat is a read-only response view; keep tables rendered at the cursor.
+  overrides = {
+    filetype = {
+      AgenticChat = {
+        render_modes = true,
+        anti_conceal = { enabled = false },
+        pipe_table = { enabled = true },
+      },
+    },
+  },
   completions = { lsp = { enabled = true } },
   sign = { enabled = false },
   heading = {
