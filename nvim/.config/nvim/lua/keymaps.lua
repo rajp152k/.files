@@ -32,7 +32,7 @@ vim.diagnostic.config {
 vim.keymap.set('n', '<leader>q', vim.diagnostic.setloclist, { desc = 'Open diagnostic [Q]uickfix list' })
 
 -- Browse the current file's directory without changing the working directory.
-vim.keymap.set('n', '<leader>e', function()
+vim.keymap.set('n', '<leader>e.', function()
   local directory = vim.bo.buftype == '' and vim.fn.expand('%:p:h') or vim.fn.getcwd()
   if directory == '' then directory = vim.fn.getcwd() end
   vim.cmd('Vexplore ' .. vim.fn.fnameescape(directory))
