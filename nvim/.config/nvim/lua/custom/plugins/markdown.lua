@@ -16,7 +16,7 @@ require('render-markdown').setup {
       AgenticChat = {
         render_modes = true,
         anti_conceal = { enabled = false },
-        pipe_table = { enabled = true },
+        pipe_table = { enabled = true, wrap = true },
       },
     },
   },
