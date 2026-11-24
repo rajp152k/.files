@@ -1,4 +1,7 @@
 -- Clojure editing and interactive evaluation.
+-- Reserve Space e r for settings reload; use Space e R for root-form evaluation.
+vim.g['conjure#mapping#eval_root_form'] = 'eR'
+
 vim.pack.add {
   { src = 'https://github.com/Olical/conjure', version = 'b23c76a8c874fe7ac5ad95255efc66173b049088' },
 }

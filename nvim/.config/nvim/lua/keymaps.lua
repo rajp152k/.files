@@ -43,6 +43,21 @@ vim.keymap.set('n', '<leader>ec', function()
   vim.cmd('edit ' .. vim.fn.stdpath 'config' .. '/init.lua')
 end, { desc = '[E]dit [C]onfig' })
 
+-- Reload core settings without running plugin setup again.
+vim.keymap.set('n', '<leader>er', function()
+  local ok, err = xpcall(function()
+    for _, name in ipairs { 'options', 'keymaps' } do
+      package.loaded[name] = nil
+      require(name)
+    end
+  end, debug.traceback)
+  if ok then
+    vim.notify('Reloaded options and keymaps. Restart Neovim for plugin changes.')
+  else
+    vim.notify('Config reload failed; some changes may have applied:\n' .. err, vim.log.levels.ERROR)
+  end
+end, { desc = '[E]dit config: [R]eload options and keymaps' })
+
 -- Exit terminal mode in the builtin terminal with a shortcut that is a bit easier
 -- for people to discover. Otherwise, you normally need to press <C-\><C-n>, which
 -- is not what someone will guess without a bit more experience.
