@@ -28,6 +28,13 @@
 -- Check roots/commands in nvim-lspconfig/lsp/<server>.lua when adding a server.
 -- Use :MasonToolsInstallSync to provision managed binaries and
 -- :checkhealth vim.lsp to inspect attachment in a representative project.
+-- Java uses custom/java.lua for roots and path-hashed, per-editor JDTLS indexes.
+-- HCM/backend is an explicit combined-source workspace; avoid HCM's migration archives.
+-- nvim-jdtls supplies source/JAR buffers and build commands, not a second client.
+-- custom/workspace.lua owns :Workspace (search cwd), :LspStatus, :LspRestart and :LspLog.
+-- Keep search cwd separate from LSP roots. :JavaProject selects Java import scope.
+-- Space p w/j/i/x/l select workspace/Java root/status/restart/log; Python owns p r/R.
+-- lua/lsp-workflow.lua can be sourced in an open session. See doc/java.md.
 --
 -- This is a read-oriented config: no code snippets, completion UI, autoformat
 -- on save, or editing-only helpers by default. Markdown editing is preserved.

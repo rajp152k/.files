@@ -111,7 +111,7 @@ vim.api.nvim_create_autocmd('LspAttach', {
 local servers = {
   clangd = {},
   gopls = {},
-  jdtls = {},
+  jdtls = require('custom.java').config(),
   dartls = {},
   pyright = {},
   ruff = {
@@ -184,6 +184,8 @@ local servers = {
 
 vim.pack.add {
   gh 'neovim/nvim-lspconfig',
+  -- Java source/JAR buffers and build commands; native vim.lsp.enable owns the client.
+  gh 'mfussenegger/nvim-jdtls',
   gh 'mason-org/mason.nvim',
   gh 'WhoIsSethDaniel/mason-tool-installer.nvim',
 }
@@ -207,6 +209,9 @@ local ensure_installed = {
 }
 
 require('mason-tool-installer').setup { ensure_installed = ensure_installed }
+
+require('custom.java').setup()
+require('custom.workspace').setup()
 
 for name, server in pairs(servers) do
   vim.lsp.config(name, server)

@@ -13,3 +13,27 @@
 - Press `Space e r` to reload `lua/options.lua` and `lua/keymaps.lua` from disk.
 - Save your changes before reloading. Restart Neovim after plugin configuration changes.
 - In Conjure buffers, press `Space e R` to evaluate the root form.
+
+## Workspace and LSP
+
+| Key | Action |
+| --- | --- |
+| `Space p w` | Choose the file/text search directory (`:Workspace`) |
+| `Space p j` | Choose the Java import root (`:JavaProject`) |
+| `Space p i` | Inspect LSP clients, roots, cache and progress (`:LspStatus`) |
+| `Space p x` | Restart clients attached to this file (`:LspRestart`) |
+| `Space p l` | Open the LSP log (`:LspLog`) |
+| `grd` | Go to definition |
+| `grr` | Find references |
+| `gri` | Find implementations |
+| `grt` | Go to type definition |
+| `K` | Show documentation |
+| `gO` | Find file symbols |
+| `gW` | Find workspace symbols |
+| `Ctrl-o` | Return to the previous cursor location |
+
+HCM Java files use `HCM/backend` as the default import root, including the shared source libraries. The search directory is separate: select HCM or a service with `Space p w`. Use `:JavaProject auto` to restore the default Java root. Use `:JavaLog` for Java import failures and `:JdtUpdateConfig` after a POM change.
+
+Load these controls in an open Neovim with `:source ~/.config/nvim/lua/lsp-workflow.lua`, then run `:JavaProject auto` from a Java file.
+
+See `~/.config/nvim/doc/java.md` for setup and recovery steps.
