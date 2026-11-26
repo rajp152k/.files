@@ -212,6 +212,7 @@ require('mason-tool-installer').setup { ensure_installed = ensure_installed }
 
 require('custom.java').setup()
 require('custom.workspace').setup()
+require('custom.java-keymaps').setup()
 
 for name, server in pairs(servers) do
   vim.lsp.config(name, server)

@@ -19,7 +19,6 @@
 | Key | Action |
 | --- | --- |
 | `Space p w` | Choose the file/text search directory (`:Workspace`) |
-| `Space p j` | Choose the Java import root (`:JavaProject`) |
 | `Space p i` | Inspect LSP clients, roots, cache and progress (`:LspStatus`) |
 | `Space p x` | Restart clients attached to this file (`:LspRestart`) |
 | `Space p l` | Open the LSP log (`:LspLog`) |
@@ -32,8 +31,23 @@
 | `gW` | Find workspace symbols |
 | `Ctrl-o` | Return to the previous cursor location |
 
+### Java prefix
+
+Press `Space p j`, then:
+
+| Key | Action |
+| --- | --- |
+| `j` | Choose the Java import root (`:JavaProject`) |
+| `a` | Restore the default Java root (`:JavaProject auto`) |
+| `w` | Choose the search directory (`:Workspace`) |
+| `i` | Inspect LSP status (`:LspStatus`) |
+| `x` | Restart attached language servers (`:LspRestart`) |
+| `l` | Open the Java server log (`:JavaLog`) |
+| `L` | Open the Neovim LSP log (`:LspLog`) |
+| `u` | Update the current Java build configuration (`:JdtUpdateConfig`) |
+| `U` | Update all imported Java projects (`:JdtUpdateConfig!`) |
 HCM Java files use `HCM/backend` as the default import root, including the shared source libraries. The search directory is separate: select HCM or a service with `Space p w`. Use `:JavaProject auto` to restore the default Java root. Use `:JavaLog` for Java import failures and `:JdtUpdateConfig` after a POM change.
 
-Load these controls in an open Neovim with `:source ~/.config/nvim/lua/lsp-workflow.lua`, then run `:JavaProject auto` from a Java file.
+Load these controls in an open Neovim with `:source ~/.config/nvim/lua/lsp-workflow.lua`.
 
 See `~/.config/nvim/doc/java.md` for setup and recovery steps.

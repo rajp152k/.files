@@ -33,7 +33,8 @@
 -- nvim-jdtls supplies source/JAR buffers and build commands, not a second client.
 -- custom/workspace.lua owns :Workspace (search cwd), :LspStatus, :LspRestart and :LspLog.
 -- Keep search cwd separate from LSP roots. :JavaProject selects Java import scope.
--- Space p w/j/i/x/l select workspace/Java root/status/restart/log; Python owns p r/R.
+-- Space p w/i/x/l select workspace/status/restart/log; Python owns p r/R.
+-- custom/java-keymaps.lua groups Java controls under Space p j.
 -- lua/lsp-workflow.lua can be sourced in an open session. See doc/java.md.
 --
 -- This is a read-oriented config: no code snippets, completion UI, autoformat

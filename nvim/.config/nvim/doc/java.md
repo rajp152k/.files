@@ -16,7 +16,7 @@ Run the second command from a Java buffer. It applies the new project root to op
 There are two scopes:
 
 - **Search directory**: use `Space p w` or `:Workspace [directory]`. File search (`Space s f`) and text search (`Space s g`) use this directory. The picker lists the repository and its build projects. Choose **Enter another directory** for a different path. You can use directory completion after `:Workspace `.
-- **Java project**: use `Space p j` or `:JavaProject [directory]`. This selects the sources and Maven/Gradle projects that JDTLS imports. The picker includes build roots and the repository's top-level directory for the current file. Use `:JavaProject auto` to restore the configured defaults. Manual choices apply to this Neovim session.
+- **Java project**: use `Space p j j` or `:JavaProject [directory]`. This selects the sources and Maven/Gradle projects that JDTLS imports. The picker includes build roots and the repository's top-level directory for the current file. Use `Space p j a` or `:JavaProject auto` to restore the configured defaults. Manual choices apply to this Neovim session.
 
 Changing the search directory does not change an attached language server's root. Use `Space p i` to see both values. Java project changes restart the affected Java clients and attach the open Java files again.
 
@@ -60,11 +60,11 @@ The navigation keys are shared across languages and become available when the la
 
 ## Inspect and recover
 
-1. Run `:LspStatus` (`Space p i`) from the source file. Check the filetype, attached client, root, Java cache, and recent progress. Press `q` to close the status view. An initialized Java client can still be importing or indexing. Reopen the status view to refresh it.
+1. From the source file, press `Space p j i` (`:LspStatus`). Check the filetype, attached client, root, Java cache, and recent progress. Press `q` to close the status view. An initialized Java client can still be importing or indexing. Reopen the status view to refresh it.
 2. If no Java client attaches, check `:Mason` for `jdtls` and run `:checkhealth vim.lsp`. Use `:MasonToolsInstallSync` if a configured server is missing. JDTLS also needs a working Java executable and its launcher dependencies.
-3. If the Java root is wrong, use `:JavaProject` or `:JavaProject auto`. If the root is correct but the server has stopped responding, run `:LspRestart` (`Space p x`). This restarts clients attached to the current file; it does not stop clients for unrelated projects.
-4. After a POM change, save it and run `:JdtUpdateConfig` from a Java buffer. Use `:JdtUpdateConfig!` to update all imported projects.
-5. If imports or navigation still fail, open `:JavaLog` for this Java project's server log. Use `:LspLog` (`Space p l`) for the Neovim protocol/startup log. A missing Maven artifact is a dependency problem; restarting the server does not supply it. Read the named artifact and repository error before changing the build or installing dependencies.
+3. If the Java root is wrong, press `Space p j j` to choose a root or `Space p j a` to restore the default. If the server has stopped responding, press `Space p j x` (`:LspRestart`) to restart clients attached to the current file.
+4. After a POM change, save it and press `Space p j u` (`:JdtUpdateConfig`) from a Java buffer. Use `Space p j U` (`:JdtUpdateConfig!`) to update all imported projects.
+5. If imports or navigation still fail, press `Space p j l` (`:JavaLog`) for the Java server log or `Space p j L` (`:LspLog`) for the Neovim protocol/startup log. For missing Maven artifacts, check the named artifact and repository error.
 
 HCM requires Java 25. The configured launcher uses the installed JDK and Mason's Lombok agent. Keep the project JDK aligned with the POMs.
 

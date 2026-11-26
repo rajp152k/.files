@@ -194,7 +194,6 @@ function M.setup()
     vim.cmd('botright split ' .. vim.fn.fnameescape(log))
     vim.bo.readonly = true
   end, { desc = 'Open this Java project server log', force = true })
-  vim.keymap.set('n', '<leader>pj', '<cmd>JavaProject<cr>', { desc = '[P]roject: [J]ava import root' })
 end
 
 return M
