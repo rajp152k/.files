@@ -37,3 +37,6 @@ alias c23='clang --std=c23'
 
 # Markdown preview
 alias gg='go-grip'
+
+# prdiff
+prdiff() { nvim "+DiffviewOpen ${1:-origin/dev}...HEAD"; }
