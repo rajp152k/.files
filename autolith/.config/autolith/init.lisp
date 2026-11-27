@@ -5,3 +5,6 @@
       (config :reasoning-effort) "low"
       (config :reasoning-traces-p) t
       (config :simple-technical-english-p) nil)
+
+;; Default to Full Access for Autolith launches that load this config.
+(setf (config :permission-mode) :full-access)
