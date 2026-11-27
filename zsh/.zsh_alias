@@ -1,6 +1,9 @@
 #kanata mouseless
 alias kml="bash ~/.load/kanata.sh"
 
+#autoliht
+alias al="autolith --permissions full"
+
 #watch
 alias wn1="watch -n 1"
 
@@ -31,11 +34,6 @@ alias nvd='git difftool -y -t nvimdiff'
 #C
 alias c17='clang --std=c17'
 alias c23='clang --std=c23'
-
-#autolith
-_a() { command autolith --fullscreen --permissions full "$@" }
-
-a()   { _a "$@" }
 
 # Markdown preview
 alias gg='go-grip'
