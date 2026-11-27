@@ -5,6 +5,18 @@
 --  See `:help hlsearch`
 vim.keymap.set('n', '<Esc>', '<cmd>nohlsearch<CR>')
 
+-- Let the built-in yank enter operator-pending mode before handling p.
+vim.keymap.set('o', 'p', function()
+  if vim.v.operator ~= 'y' then return 'p' end
+
+  local path = vim.bo.buftype == '' and vim.fn.expand('%:p') or ''
+  if path ~= '' then
+    local register = vim.v.register
+    vim.fn.setreg(register == '"' and '+' or register, path, 'v')
+  end
+  return '<Esc>'
+end, { expr = true, desc = 'Yank absolute buffer path' })
+
 -- Diagnostic Config & Keymaps
 --  See `:help vim.diagnostic.Opts`
 vim.diagnostic.config {
