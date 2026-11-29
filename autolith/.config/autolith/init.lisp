@@ -6,5 +6,8 @@
       (config :reasoning-traces-p) t
       (config :simple-technical-english-p) nil)
 
-;; Default to Full Access for Autolith launches that load this config.
-(setf (config :permission-mode) :full-access)
+;; skill root
+(let ((skill-root (merge-pathnames ".files/skills/.agents/skills"
+				   (user-homedir-pathname))))
+  (pushnew skill-root (config :extra-skill-roots *user-init-configuration*)
+	   :test #'equal))
