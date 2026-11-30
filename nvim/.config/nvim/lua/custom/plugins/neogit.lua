@@ -14,6 +14,36 @@ require('neogit').setup {
   },
 }
 
+local diffview = require 'diffview'
+local diffview_lib = require 'diffview.lib'
+
+local function open_pr_diff(args)
+  diffview.open(args)
+  if diffview_lib.get_current_view() then
+    vim.t.pr_diff_args = args
+  end
+end
+
+local function recompute_pr_diff()
+  local args = vim.t.pr_diff_args
+  if not args or not diffview_lib.get_current_view() then return end
+  diffview.close()
+  open_pr_diff(args)
+end
+
+local refresh_pr_diff = { 'n', '<leader>dr', recompute_pr_diff, { desc = 'Recompute PR diff' } }
+diffview.setup {
+  keymaps = {
+    view = { refresh_pr_diff },
+    file_panel = { refresh_pr_diff },
+  },
+}
+
+vim.api.nvim_create_user_command('PrDiffOpen', function()
+  local base = vim.env.NVIM_PRDIFF_BASE or 'origin/dev'
+  open_pr_diff { base .. '...HEAD', '-C=' .. vim.fn.getcwd() }
+end, {})
+
 local function map(lhs, rhs, desc)
   if vim.fn.maparg(lhs, 'n') == '' then
     vim.keymap.set('n', lhs, rhs, { desc = desc })
