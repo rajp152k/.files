@@ -26,9 +26,49 @@ end
 
 local function recompute_pr_diff()
   local args = vim.t.pr_diff_args
-  if not args or not diffview_lib.get_current_view() then return end
-  diffview.close()
-  open_pr_diff(args)
+  local view = diffview_lib.get_current_view()
+  if not args or not view then return end
+
+  local left, right = view.adapter:symmetric_diff_revs(args[1])
+  if not left or not right then return end
+  if left.commit == view.left.commit and right.commit == view.right.commit then return end
+  view.left, view.right = left, right
+
+  -- Diffview reuses entries for matching paths. Update those entries from
+  -- the freshly computed ones before Diffview reconciles the file list.
+  local async = require 'diffview.async'
+  local get_updated_files = view.get_updated_files
+  view.get_updated_files = async.wrap(function(self, callback)
+    self.get_updated_files = get_updated_files
+    local err, files = async.await(get_updated_files(self))
+    async.await(async.scheduler())
+    if not err then
+      local updated = {}
+      for _, entry in files:iter() do
+        updated[entry.path] = entry
+      end
+      for _, entry in self.files:iter() do
+        local fresh = updated[entry.path]
+        if fresh and fresh.oldpath == entry.oldpath then
+          entry.revs = fresh.revs
+          for _, side in ipairs { 'a', 'b' } do
+            local window, source = entry.layout[side], fresh.layout[side]
+            if window and source then
+              local file, replacement = window.file, source.file
+              if file.rev.commit ~= replacement.rev.commit or file.nulled ~= replacement.nulled then
+                file:dispose_buffer()
+                file.rev = replacement.rev
+                file.nulled = replacement.nulled
+                file.binary = nil
+              end
+            end
+          end
+        end
+      end
+    end
+    callback(err, files)
+  end)
+  view:update_files()
 end
 
 local refresh_pr_diff = { 'n', '<leader>dr', recompute_pr_diff, { desc = 'Recompute PR diff' } }
