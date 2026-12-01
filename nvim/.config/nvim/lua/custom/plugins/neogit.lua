@@ -74,7 +74,12 @@ end
 local refresh_pr_diff = { 'n', '<leader>dr', recompute_pr_diff, { desc = 'Recompute PR diff' } }
 diffview.setup {
   keymaps = {
-    view = { refresh_pr_diff },
+    view = {
+      refresh_pr_diff,
+      -- Revision buffers may have no Gitsigns attachment, and Markdown maps ]c.
+      { 'n', ']h', function() vim.cmd.normal { vim.v.count1 .. ']c', bang = true } end, { desc = 'Jump to next diff hunk' } },
+      { 'n', '[h', function() vim.cmd.normal { vim.v.count1 .. '[c', bang = true } end, { desc = 'Jump to previous diff hunk' } },
+    },
     file_panel = { refresh_pr_diff },
   },
 }

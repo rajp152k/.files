@@ -14,6 +14,11 @@
 - Save your changes before reloading. Restart Neovim after plugin configuration changes.
 - In Conjure buffers, press `Space e R` to evaluate the root form.
 
+## Git hunks
+
+- Press `]h` or `[h` for the next or previous hunk in a tracked file or either Diffview code pane.
+- In Markdown, `]c` jumps to the current section heading.
+
 ## Workspace and LSP
 
 | Key | Action |
