@@ -39,4 +39,4 @@ alias c23='clang --std=c23'
 alias gg='go-grip'
 
 # prdiff
-prdiff() { NVIM_PRDIFF_BASE="${1:-origin/dev}" nvim +PrDiffOpen; }
+prdiff() { NVIM_PRDIFF_BASE="${1:-origin/develop}" nvim +PrDiffOpen; }
