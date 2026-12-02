@@ -31,7 +31,7 @@ static NSPanel *card(NSString *name) {
     NSView *body = p.contentView;
     body.wantsLayer = YES;
     NSColor *green = [NSColor colorWithSRGBRed:0 green:1 blue:0 alpha:1];
-    body.layer.backgroundColor = [NSColor colorWithSRGBRed:.0196 green:.0196 blue:.0196 alpha:.2].CGColor;
+    body.layer.backgroundColor = [NSColor colorWithSRGBRed:.0196 green:.0196 blue:.0196 alpha:.5].CGColor;
     body.layer.borderColor = green.CGColor;
     body.layer.borderWidth = 1;
 
@@ -45,8 +45,12 @@ static NSPanel *card(NSString *name) {
     const CGFloat padX = 10, padY = 7;
     CGFloat labelWidth = MIN(252, ceil(label.cell.cellSize.width));
     CGFloat labelHeight = ceil([label.cell cellSizeForBounds:NSMakeRect(0, 0, labelWidth, CGFLOAT_MAX)].height);
-    [p setContentSize:NSMakeSize(labelWidth + 2 * padX, labelHeight + 2 * padY)];
-    label.frame = NSMakeRect(padX, padY, labelWidth, labelHeight);
+    const CGFloat boxScale = 1.5;
+    // Cap width to fit even the narrowest Ghostty window we target.
+    CGFloat width = MIN(280, ceil(boxScale * (labelWidth + 2 * padX)));
+    CGFloat height = ceil(boxScale * (labelHeight + 2 * padY));
+    [p setContentSize:NSMakeSize(width, height)];
+    label.frame = NSMakeRect(floor((width - labelWidth) / 2), floor((height - labelHeight) / 2), labelWidth, labelHeight);
     [body addSubview:label];
     return p;
 }
