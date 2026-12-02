@@ -1,6 +1,7 @@
 # Bit-Mage: green text, violet selection, and distinct ANSI colors.
 theme = bit-mage
 font-family = "OpenMono Nerd"
+font-style = Bold
 font-size = 14
 background-opacity = 1.0
 minimum-contrast = 1.0
