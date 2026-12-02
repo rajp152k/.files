@@ -1,6 +1,13 @@
 (in-package #:autolith)
 
 #+darwin
+(defun completion-toast-channel-label (configuration id)
+  "Read the channel's current @handle, falling back to its display ID."
+  (or (ignore-errors
+        (let ((participant (world-participant-find (world-load configuration) id)))
+          (and participant (participant-name participant))))
+      (conversation-identifier-display id)))
+#+darwin
 (defmethod agent-turn-completion-details :after ((agent agent))
   ;; Both final-turn paths call this once. Keep desktop I/O off the agent thread.
   (ignore-errors
@@ -12,9 +19,7 @@
          (ignore-errors
            (when (and conversation (probe-file program))
              (let* ((id (conversation-identifier conversation))
-                    (channel (ignore-errors (world-channel-find (world-load configuration) id)))
-                    (label (or (and channel (channel-title channel))
-                               (conversation-title conversation) id)))
+                     (label (completion-toast-channel-label configuration id)))
                (uiop:run-program (list (namestring program) "show" label)
                                  :output nil :error-output nil)))))
        :name "Autolith completion toast"))))
