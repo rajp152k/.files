@@ -7,3 +7,6 @@
 !/.config/autolith/extensions/
 /.config/autolith/**/.DS_Store
 /.config/autolith/**/*.fasl
+!/.config/autolith/completion-toast.lisp
+!/.config/autolith/install-toast.sh
+!/.config/autolith/toast.m

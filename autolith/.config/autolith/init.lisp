@@ -11,3 +11,6 @@
 				   (user-homedir-pathname))))
   (pushnew skill-root (config :extra-skill-roots *user-init-configuration*)
 	   :test #'equal))
+
+#+darwin
+(load (merge-pathnames "completion-toast.lisp" *load-truename*))
