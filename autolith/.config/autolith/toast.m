@@ -20,34 +20,34 @@ static NSRect ghosttyBounds(void) {
 }
 
 static NSPanel *card(NSString *name) {
-    NSPanel *p = [[ToastPanel alloc] initWithContentRect:NSMakeRect(0,0,320,68) styleMask:NSWindowStyleMaskBorderless | NSWindowStyleMaskNonactivatingPanel backing:NSBackingStoreBuffered defer:NO];
+    NSPanel *p = [[ToastPanel alloc] initWithContentRect:NSZeroRect styleMask:NSWindowStyleMaskBorderless | NSWindowStyleMaskNonactivatingPanel backing:NSBackingStoreBuffered defer:NO];
     p.opaque = NO;
     p.backgroundColor = NSColor.clearColor;
-    p.hasShadow = YES;
+    p.hasShadow = NO;
     p.ignoresMouseEvents = YES;
     p.hidesOnDeactivate = NO;
     p.level = NSFloatingWindowLevel;
     p.collectionBehavior = NSWindowCollectionBehaviorMoveToActiveSpace | NSWindowCollectionBehaviorFullScreenAuxiliary | NSWindowCollectionBehaviorTransient | NSWindowCollectionBehaviorIgnoresCycle;
     NSView *body = p.contentView;
     body.wantsLayer = YES;
-    body.layer.backgroundColor = [NSColor colorWithSRGBRed:.0196 green:.0196 blue:.0196 alpha:1].CGColor;
-    body.layer.borderColor = [NSColor colorWithSRGBRed:0 green:1 blue:0 alpha:1].CGColor;
+    NSColor *green = [NSColor colorWithSRGBRed:0 green:1 blue:0 alpha:1];
+    body.layer.backgroundColor = [NSColor colorWithSRGBRed:.0196 green:.0196 blue:.0196 alpha:.2].CGColor;
+    body.layer.borderColor = green.CGColor;
     body.layer.borderWidth = 1;
-    NSTextField *title = [NSTextField labelWithString:@"✓  AUTOLITH FINISHED"];
-    title.font = [NSFont fontWithName:@"OpenMonoNerd-Bold" size:11]
-        ?: [NSFont monospacedSystemFontOfSize:11 weight:NSFontWeightSemibold];
-    title.textColor = [NSColor colorWithSRGBRed:0 green:1 blue:0 alpha:1];
-    title.frame = NSMakeRect(16,42,288,15);
-    NSTextField *label = [NSTextField wrappingLabelWithString:name];
-    label.font = [NSFont fontWithName:@"OpenMonoNerd-Bold" size:12]
-        ?: [NSFont monospacedSystemFontOfSize:12 weight:NSFontWeightBold];
-    label.textColor = [NSColor colorWithSRGBRed:.1333 green:.8667 blue:.1333 alpha:1];
+
+    NSString *handle = [name hasPrefix:@"@"] ? name : [@"@" stringByAppendingString:name];
+    NSTextField *label = [NSTextField wrappingLabelWithString:[@"✓  " stringByAppendingString:handle]];
+    label.font = [NSFont fontWithName:@"OpenMonoNerd-Bold" size:14]
+        ?: [NSFont monospacedSystemFontOfSize:14 weight:NSFontWeightBold];
+    label.textColor = green;
     label.lineBreakMode = NSLineBreakByWordWrapping;
-    CGFloat labelHeight = MAX(24, ceil([label.cell cellSizeForBounds:NSMakeRect(0, 0, 288, CGFLOAT_MAX)].height));
-    [p setContentSize:NSMakeSize(320, 68 + labelHeight - 24)];
-    label.frame = NSMakeRect(16, 11, 288, labelHeight);
-    title.frame = NSOffsetRect(title.frame, 0, labelHeight - 24);
-    [body addSubview:title]; [body addSubview:label];
+
+    const CGFloat padX = 10, padY = 7;
+    CGFloat labelWidth = MIN(252, ceil(label.cell.cellSize.width));
+    CGFloat labelHeight = ceil([label.cell cellSizeForBounds:NSMakeRect(0, 0, labelWidth, CGFLOAT_MAX)].height);
+    [p setContentSize:NSMakeSize(labelWidth + 2 * padX, labelHeight + 2 * padY)];
+    label.frame = NSMakeRect(padX, padY, labelWidth, labelHeight);
+    [body addSubview:label];
     return p;
 }
 
@@ -88,7 +88,7 @@ int main(int argc, char **argv) { @autoreleasepool {
             if (NSIsEmptyRect(r) || y < NSMinY(r) + 12) {
                 if (p.visible) [p orderOut:nil];
             } else {
-                [p setFrameOrigin:NSMakePoint(NSMaxX(r)-338, y)];
+                [p setFrameOrigin:NSMakePoint(NSMaxX(r) - 18 - NSWidth(p.frame), y)];
                 if (!p.visible) [p orderFrontRegardless];
             }
         }
