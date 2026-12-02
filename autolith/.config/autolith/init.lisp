@@ -13,6 +13,7 @@
 	   :test #'equal))
 
 (load (merge-pathnames "recon.lisp" *load-truename*))
+(load (merge-pathnames "bit-mage.lisp" *load-truename*))
 
 #+darwin
 (load (merge-pathnames "completion-toast.lisp" *load-truename*))

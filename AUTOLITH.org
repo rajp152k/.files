@@ -28,6 +28,14 @@ a user-local init.lisp change, or a private image commit.
   fresh completion results, and title persistence across reopen on an isolated
   channel. Remove the init load and extension when this is available natively.
 
+- =(bit-mage)= selects the tracked user-init theme in
+  =autolith/.config/autolith/bit-mage.lisp=. It uses the same style-table and
+  live repaint path as Almighty, while inheriting Ghostty's default colors.
+  Use =(bit-mage :autolith)= to switch back. Theme selection is runtime-only:
+  the built-in durable setting accepts only its stock themes. Verified RGB
+  style output and delivery to an attached client. Remove the extension when
+  Autolith supports registering and persisting user themes natively.
+
 * Candidates
 
 Record only concrete improvements with evidence of recurring value. Remove

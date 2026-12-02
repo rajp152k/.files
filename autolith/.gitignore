@@ -1,6 +1,7 @@
 /.config/autolith/*
 !/.config/autolith/init.lisp
 !/.config/autolith/recon.lisp
+!/.config/autolith/bit-mage.lisp
 !/.config/autolith/mcp.sexp
 !/.config/autolith/lsp.sexp
 !/.config/autolith/agents/
