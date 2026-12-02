@@ -18,7 +18,18 @@ For each adaptation, record its problem, behavior, scope and location,
 verification, and removal condition. State whether it is tracked project work,
 a user-local init.lisp change, or a private image commit.
 
+- =(recon)= is a tracked user-init extension in
+  =autolith/.config/autolith/recon.lisp=. It uses recent conversation excerpts
+  to update the channel's shared @handle through the native rename path.
+  The default is =chatgpt/gpt-6-luna=; use =:recon-model= for a one-off
+  override. Verified with a live Luna request, a world change-feed revision,
+  and fresh completion results on an isolated channel. Remove the init load
+  and extension when this is available natively.
+
 * Candidates
 
 Record only concrete improvements with evidence of recurring value. Remove
 discarded or obsolete candidates.
+
+- Later: decide which categories of Autolith work should use which model.
+  Recon is a concrete example of a bounded task suited to a lighter model.
