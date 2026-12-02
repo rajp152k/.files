@@ -20,11 +20,13 @@ a user-local init.lisp change, or a private image commit.
 
 - =(recon)= is a tracked user-init extension in
   =autolith/.config/autolith/recon.lisp=. It uses recent conversation excerpts
-  to update the channel's shared @handle through the native rename path.
+  to update the channel's shared @handle and set its catalogue title to the
+  same name. The title override survives channel re-registration without
+  rewriting the transcript's automatic title.
   The default is =chatgpt/gpt-6-luna=; use =:recon-model= for a one-off
   override. Verified with a live Luna request, a world change-feed revision,
-  and fresh completion results on an isolated channel. Remove the init load
-  and extension when this is available natively.
+  fresh completion results, and title persistence across reopen on an isolated
+  channel. Remove the init load and extension when this is available natively.
 
 * Candidates
 

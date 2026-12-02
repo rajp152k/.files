@@ -51,12 +51,54 @@
                                   :event-callback (constantly nil)))
            "")))))
 
+;; A matching explicit handle and world title marks a recon-titled channel.
+;; The normal registration path would copy the automatic transcript title
+;; over it on every sync. Keep the display override in the world catalogue;
+;; the transcript and its automatic title records are left untouched.
+(defun recon-preserve-channel-title (register configuration conversation)
+  (when (and (conversation-persisted-p conversation)
+             (not (conversation-inbox-p conversation)))
+    (let* ((id (conversation-identifier conversation))
+           (world (world-load configuration))
+           (channel (world-channel-find world id))
+           (participant (world-participant-find world id)))
+      (when (and channel participant
+                 (eq (participant-kind participant) :agent)
+                 (equal id (participant-residence participant))
+                 (eq (participant-name-source participant) :explicit)
+                 (equal (channel-title channel) (participant-name participant)))
+        (return-from recon-preserve-channel-title participant))))
+  (funcall register configuration conversation))
+
+(sb-int:encapsulate 'world-register-conversation 'recon-channel-title
+                    #'recon-preserve-channel-title)
+
+(defun recon-apply-name (application participant name)
+  (let* ((configuration (application-configuration application))
+         (id (conversation-identifier (application-conversation application)))
+         (before (participant-name participant))
+         (renamed (if (and (string= name before)
+                           (eq (participant-name-source participant) :explicit))
+                      participant
+                      (world-participant-rename configuration (participant-identifier participant)
+                                                name :source :explicit)))
+         (handle (participant-name renamed))
+         (channel (world-channel-find (world-load configuration) id)))
+    (unless (equal (channel-title channel) handle)
+      (world-channel-update configuration id :title handle))
+    (application-world-sync application)
+    (application-present application
+                         (application-notice-line
+                          (if (string= before handle)
+                              (format nil "Channel title: ~A" handle)
+                              (format nil "@~A is now @~A (title: ~A)" before handle handle))))
+    handle))
 (define-application-command user-recon-command
     (:name "recon"
      :help-topic :channels
      :argument "[:recon-model MODEL]"
-     :description "rename this channel's agent to match its recent work"
-     :tip "reads the latest substantive conversation and updates the shared @handle"
+     :description "rename this channel and set its display title to the same name"
+     :tip "reads the latest substantive conversation and updates the shared @handle and title"
      :busy-behavior :hold
      :terminal-behavior :shared
      :callable t)
@@ -69,15 +111,8 @@
                                                    (conversation-identifier conversation))))
          (context (and participant (recon-recent-context conversation)))
          (name (and context (recon-infer-handle configuration context recon-model))))
-    (cond
-      ((null name)
-       (application-present application (application-notice-line "No clear task name found.")))
-      ((string-equal name (participant-name participant))
-       (application-present application
-                            (application-notice-line (format nil "Already @~A" name))))
-      (t
-       ;; Use the native explicit rename so the world log and its change feed
-       ;; drive the sidebar and @mentions, just as with a manual rename.
-       (application--builtin-rename-command application name)
-       (application-world-sync application)))
-    (values :continue name)))
+    (if name
+        (values :continue (recon-apply-name application participant name))
+        (progn
+          (application-present application (application-notice-line "No clear task name found."))
+          (values :continue nil)))))
