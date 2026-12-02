@@ -34,14 +34,19 @@ static NSPanel *card(NSString *name) {
     body.layer.borderColor = [NSColor colorWithSRGBRed:0 green:1 blue:0 alpha:1].CGColor;
     body.layer.borderWidth = 1;
     NSTextField *title = [NSTextField labelWithString:@"✓  AUTOLITH FINISHED"];
-    title.font = [NSFont monospacedSystemFontOfSize:11 weight:NSFontWeightSemibold];
+    title.font = [NSFont fontWithName:@"OpenMonoNerd-Bold" size:11]
+        ?: [NSFont monospacedSystemFontOfSize:11 weight:NSFontWeightSemibold];
     title.textColor = [NSColor colorWithSRGBRed:0 green:1 blue:0 alpha:1];
     title.frame = NSMakeRect(16,42,288,15);
-    NSTextField *label = [NSTextField labelWithString:name];
-    label.font = [NSFont monospacedSystemFontOfSize:17 weight:NSFontWeightMedium];
+    NSTextField *label = [NSTextField wrappingLabelWithString:name];
+    label.font = [NSFont fontWithName:@"OpenMonoNerd-Bold" size:12]
+        ?: [NSFont monospacedSystemFontOfSize:12 weight:NSFontWeightBold];
     label.textColor = [NSColor colorWithSRGBRed:.1333 green:.8667 blue:.1333 alpha:1];
-    label.lineBreakMode = NSLineBreakByTruncatingTail;
-    label.frame = NSMakeRect(16,11,288,24);
+    label.lineBreakMode = NSLineBreakByWordWrapping;
+    CGFloat labelHeight = MAX(24, ceil([label.cell cellSizeForBounds:NSMakeRect(0, 0, 288, CGFLOAT_MAX)].height));
+    [p setContentSize:NSMakeSize(320, 68 + labelHeight - 24)];
+    label.frame = NSMakeRect(16, 11, 288, labelHeight);
+    title.frame = NSOffsetRect(title.frame, 0, labelHeight - 24);
     [body addSubview:title]; [body addSubview:label];
     return p;
 }
@@ -76,15 +81,17 @@ int main(int argc, char **argv) { @autoreleasepool {
         BOOL active = [NSWorkspace.sharedWorkspace.frontmostApplication.bundleIdentifier
                        isEqualToString:@"com.mitchellh.ghostty"];
         NSRect r = active ? ghosttyBounds() : NSZeroRect;
-        [cards enumerateObjectsUsingBlock:^(NSPanel *p, NSUInteger idx, BOOL *stop) {
-            CGFloat y = NSMaxY(r) - 106 - idx * 78;
+        CGFloat top = NSMaxY(r) - 38;
+        for (NSPanel *p in cards) {
+            CGFloat y = top - NSHeight(p.frame);
+            top = y - 10;
             if (NSIsEmptyRect(r) || y < NSMinY(r) + 12) {
                 if (p.visible) [p orderOut:nil];
             } else {
                 [p setFrameOrigin:NSMakePoint(NSMaxX(r)-338, y)];
                 if (!p.visible) [p orderFrontRegardless];
             }
-        }];
+        }
     };
     [NSTimer scheduledTimerWithTimeInterval:.2 repeats:YES block:^(NSTimer *timer) {
         NSArray *files = [[fm contentsOfDirectoryAtPath:queue.path error:NULL]
