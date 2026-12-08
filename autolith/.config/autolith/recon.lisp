@@ -55,7 +55,7 @@
 ;; The normal registration path would copy the automatic transcript title
 ;; over it on every sync. Keep the display override in the world catalogue;
 ;; the transcript and its automatic title records are left untouched.
-(defun recon-preserve-channel-title (register configuration conversation)
+(defun recon-preserve-channel-title (register configuration conversation &rest options)
   (when (and (conversation-persisted-p conversation)
              (not (conversation-inbox-p conversation)))
     (let* ((id (conversation-identifier conversation))
@@ -68,7 +68,7 @@
                  (eq (participant-name-source participant) :explicit)
                  (equal (channel-title channel) (participant-name participant)))
         (return-from recon-preserve-channel-title participant))))
-  (funcall register configuration conversation))
+  (apply register configuration conversation options))
 
 (sb-int:encapsulate 'world-register-conversation 'recon-channel-title
                     #'recon-preserve-channel-title)
@@ -100,8 +100,7 @@
      :description "rename this channel and set its display title to the same name"
      :tip "reads the latest substantive conversation and updates the shared @handle and title"
      :busy-behavior :hold
-     :terminal-behavior :shared
-     :callable t)
+     :terminal-behavior :shared)
     (application &key (recon-model *recon-model*))
   (let* ((configuration (application-configuration application))
          (conversation (application-conversation application))

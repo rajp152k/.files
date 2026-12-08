@@ -50,8 +50,7 @@
      :description "switch terminal themes for this session"
      :tip "Use (bit-mage) to apply the theme, or (bit-mage :autolith) to restore the default."
      :busy-behavior :hold
-     :terminal-behavior :shared
-     :callable t)
+     :terminal-behavior :shared)
     (application &optional (theme :bit-mage))
   ;; The native setting validates before init loads, so don't persist a custom keyword.
   (if (and (slot-boundp application 'ui) (application-ui application))
