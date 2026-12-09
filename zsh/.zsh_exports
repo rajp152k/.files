@@ -10,3 +10,6 @@ export PATH="/Library/TeX/texbin:$PATH"
 
 ## autolith
 export AUTOLITH_SITE_CONFIG_ROOT="$HOME/.files/skills/.agents"
+
+#homebrew
+export HOMEBREW_NO_AUTO_UPDATE=1
