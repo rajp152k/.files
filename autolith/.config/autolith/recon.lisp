@@ -1,7 +1,7 @@
 (in-package #:autolith)
 
 (defparameter *recon-model* "chatgpt/gpt-6-luna"
-  "Provider-qualified model for (recon); override with :recon-model for one run.")
+  "Provider-qualified model used when (recon) infers a handle.")
 
 (defun recon-model-configuration (configuration designator)
   (multiple-value-bind (model registration) (provider-resolve-model designator)
@@ -96,22 +96,32 @@
 (define-application-command user-recon-command
     (:name "recon"
      :help-topic :channels
-     :argument "[:recon-model MODEL]"
+     :argument "[HANDLE]"
      :description "rename this channel and set its display title to the same name"
-     :tip "reads the latest substantive conversation and updates the shared @handle and title"
+     :tip "use the given handle, or infer one from the latest substantive conversation"
      :busy-behavior :hold
      :terminal-behavior :shared)
-    (application &key (recon-model *recon-model*))
+    (application &optional (handle nil handle-p))
+  (when handle-p
+    (check-type handle string))
   (let* ((configuration (application-configuration application))
          (conversation (application-conversation application))
          (participant (and (conversation-persisted-p conversation)
                            (not (conversation-inbox-p conversation))
                            (world-participant-find (world-load configuration)
-                                                   (conversation-identifier conversation))))
-         (context (and participant (recon-recent-context conversation)))
-         (name (and context (recon-infer-handle configuration context recon-model))))
-    (if name
-        (values :continue (recon-apply-name application participant name))
-        (progn
-          (application-present application (application-notice-line "No clear task name found."))
-          (values :continue nil)))))
+                                                   (conversation-identifier conversation)))))
+    (cond
+      ((not participant)
+       (application-present application (application-notice-line "No agent to rename in this channel."))
+       (values :continue nil))
+      (t
+       (let ((name (if handle-p
+                       handle
+                       (let ((context (recon-recent-context conversation)))
+                         (when context
+                           (recon-infer-handle configuration context *recon-model*))))))
+         (if name
+             (values :continue (recon-apply-name application participant name))
+             (progn
+               (application-present application (application-notice-line "No clear task name found."))
+               (values :continue nil))))))))
