@@ -36,6 +36,10 @@ a user-local init.lisp change, or a private image commit.
   style output and delivery to an attached client. Remove the extension when
   Autolith supports registering and persisting user themes natively.
 
+  On Autolith 0.76.0, both commands use =:busy-behavior :apply= to defer
+  execution to a safe boundary during a turn. Reload the user init to
+  register both commands and the Bit-Mage theme without restarting.
+
 * Candidates
 
 Record only concrete improvements with evidence of recurring value. Remove

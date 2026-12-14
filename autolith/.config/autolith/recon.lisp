@@ -70,6 +70,7 @@
         (return-from recon-preserve-channel-title participant))))
   (apply register configuration conversation options))
 
+(sb-int:unencapsulate 'world-register-conversation 'recon-channel-title)
 (sb-int:encapsulate 'world-register-conversation 'recon-channel-title
                     #'recon-preserve-channel-title)
 
@@ -88,10 +89,10 @@
       (world-channel-update configuration id :title handle))
     (application-world-sync application)
     (application-present application
-                         (application-notice-line
-                          (if (string= before handle)
-                              (format nil "Channel title: ~A" handle)
-                              (format nil "@~A is now @~A (title: ~A)" before handle handle))))
+                       (terminal-notice-line
+                        (if (string= before handle)
+                            (format nil "Channel title: ~A" handle)
+                            (format nil "@~A is now @~A (title: ~A)" before handle handle))))
     handle))
 (define-application-command user-recon-command
     (:name "recon"
@@ -99,7 +100,7 @@
      :argument "[HANDLE]"
      :description "rename this channel and set its display title to the same name"
      :tip "use the given handle, or infer one from the latest substantive conversation"
-     :busy-behavior :hold
+     :busy-behavior :apply
      :terminal-behavior :shared)
     (application &optional (handle nil handle-p))
   (when handle-p
@@ -112,7 +113,7 @@
                                                    (conversation-identifier conversation)))))
     (cond
       ((not participant)
-       (application-present application (application-notice-line "No agent to rename in this channel."))
+       (application-present application (terminal-notice-line "No agent to rename in this channel."))
        (values :continue nil))
       (t
        (let ((name (if handle-p
@@ -123,5 +124,5 @@
          (if name
              (values :continue (recon-apply-name application participant name))
              (progn
-               (application-present application (application-notice-line "No clear task name found."))
+                 (application-present application (terminal-notice-line "No clear task name found."))
                (values :continue nil))))))))
