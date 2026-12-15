@@ -15,6 +15,8 @@ local parsers = {
 }
 require('nvim-treesitter').install(parsers)
 
+local fold_languages = { java = true, javascript = true, typescript = true, tsx = true }
+
 ---@param buf integer
 ---@param language string
 local function treesitter_try_attach(buf, language)
@@ -23,7 +25,7 @@ local function treesitter_try_attach(buf, language)
   -- Enable syntax highlighting and other treesitter features
   vim.treesitter.start(buf, language)
 
-  if vim.bo[buf].filetype == 'java' then
+  if fold_languages[language] then
     for _, win in ipairs(vim.fn.win_findbuf(buf)) do
       local options = vim.wo[win][0]
       options.foldexpr = 'v:lua.vim.treesitter.foldexpr()'
