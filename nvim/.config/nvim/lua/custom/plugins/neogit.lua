@@ -5,6 +5,7 @@ end
 vim.pack.add {
   { src = gh 'NeogitOrg/neogit', version = vim.version.range '*' },
   gh 'nvim-lua/plenary.nvim',
+  gh 'nvim-tree/nvim-web-devicons',
   gh 'sindrets/diffview.nvim',
 }
 
