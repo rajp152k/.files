@@ -19,6 +19,13 @@ local file = base .. '/repo/one/service/src/Example.java'
 vim.cmd.edit(file)
 local service = base .. '/repo/one/service'
 assert(java.root(0) == service, 'Use nearest Maven project, not repository')
+local android = base .. '/repo/android'
+vim.fn.mkdir(android .. '/app/src/main/java', 'p')
+vim.fn.writefile({ "include ':app'" }, android .. '/settings.gradle')
+vim.fn.writefile({}, android .. '/app/build.gradle')
+vim.cmd.edit(android .. '/app/src/main/java/MainActivity.java')
+assert(java.root(0) == android, 'Import the whole Android Gradle build, not just the app module')
+vim.cmd.edit(file)
 local a = java.data_dir(service)
 local b = java.data_dir(base .. '/repo/two/service')
 assert(a ~= b, 'Different paths with the same basename need separate indexes')

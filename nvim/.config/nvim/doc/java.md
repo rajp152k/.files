@@ -38,7 +38,7 @@ For search within the backend, run:
 
 HCM has no root POM. Its build reactor is `build/ci/pom.xml`. Import `backend` for source navigation; the full repository also contains large migration archives with duplicate historical projects. Select an individual service with `:JavaProject .../backend/project` when you want a smaller Java scope.
 
-Other repositories use the nearest Maven, Gradle, or Ant build root, with the Git root as a fallback.
+Other repositories use the nearest Maven, Gradle, or Ant build. Within a Gradle build, Neovim uses the directory containing `settings.gradle` or `settings.gradle.kts` when available. Git is the fallback.
 
 ## Navigate
 
@@ -67,6 +67,12 @@ The navigation keys are shared across languages and become available when the la
 5. If imports or navigation still fail, press `Space p j l` (`:JavaLog`) for the Java server log or `Space p j L` (`:LspLog`) for the Neovim protocol/startup log. For missing Maven artifacts, check the named artifact and repository error.
 
 HCM requires Java 25. The configured launcher uses the installed JDK and Mason's Lombok agent. Keep the project JDK aligned with the POMs.
+
+For Android Gradle, make the SDK available through the project's `local.properties` or `ANDROID_HOME`. If the wrapper needs an older JDK than JDTLS uses, launch Neovim with `JDTLS_GRADLE_JAVA_HOME` set to that JDK. For example, with Gradle 7.4 on this Mac:
+
+```sh
+JDTLS_GRADLE_JAVA_HOME=/opt/homebrew/opt/openjdk@17/libexec/openjdk.jdk/Contents/Home nvim path/to/MainActivity.java
+```
 
 Each canonical Java root has a path-hashed index under `stdpath('cache')/jdtls/projects`. On macOS, concurrent editors reserve separate index slots with `shlock`. The `lockf` process holds a lock for the JVM lifetime. Finished editors' slots are reused. On systems without these tools, each editor uses a session-specific index directory. The old basename-only HCM index is not deleted or reused by this setup.
 

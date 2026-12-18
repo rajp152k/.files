@@ -24,9 +24,12 @@ function M.root(bufnr)
   -- not the repository's large migration and journal archives.
   local hcm = canonical(vim.fn.expand '~/source/work/nil/clients/eGov/HCM/backend')
   if contains(hcm, file) then return hcm end
-  -- A monorepo can contain independent services. Prefer its nearest build file to .git.
-  return vim.fs.root(file, { 'pom.xml', 'settings.gradle', 'settings.gradle.kts', 'build.gradle', 'build.gradle.kts', 'build.xml' })
-    or vim.fs.root(file, { '.git' })
+  -- Prefer the nearest independent build, but start Gradle at its settings file.
+  local root = vim.fs.root(file, { 'pom.xml', 'settings.gradle', 'settings.gradle.kts', 'build.gradle', 'build.gradle.kts', 'build.xml' })
+  if root and vim.fs.root(root, { 'pom.xml', 'build.xml' }) ~= root then
+    root = vim.fs.root(root, { 'settings.gradle', 'settings.gradle.kts' }) or root
+  end
+  return root or vim.fs.root(file, { '.git' })
 end
 
 local function cache_base(root)
@@ -72,6 +75,20 @@ local function reserve(root)
 end
 
 function M.config()
+  local settings = {
+    java = {
+      jdt = { ls = { androidSupport = { enabled = true } } },
+      configuration = { updateBuildConfiguration = 'automatic' },
+      import = {
+        -- Legacy Gradle can require an older JDK than the JDTLS process.
+        gradle = { enabled = true, java = { home = vim.env.JDTLS_GRADLE_JAVA_HOME } },
+        maven = { enabled = true },
+        exclusions = { '**/node_modules/**', '**/.git/**', '**/target/**', '**/verification/**' },
+      },
+      format = { enabled = false },
+      signatureHelp = { enabled = true },
+    },
+  }
   return {
     root_dir = function(bufnr, on_dir)
       local root = M.root(bufnr)
@@ -89,18 +106,9 @@ function M.config()
       end
       return vim.lsp.rpc.start(cmd, dispatchers, { cwd = config.root_dir, env = config.cmd_env, detached = false })
     end,
-    init_options = { extendedClientCapabilities = { classFileContentsSupport = true } },
-    settings = {
-      java = {
-        configuration = { updateBuildConfiguration = 'automatic' },
-        import = {
-          gradle = { enabled = true }, maven = { enabled = true },
-          exclusions = { '**/node_modules/**', '**/.git/**', '**/target/**', '**/verification/**' },
-        },
-        format = { enabled = false },
-        signatureHelp = { enabled = true },
-      },
-    },
+    -- Apply import settings before JDTLS starts its first Gradle sync.
+    init_options = { settings = settings, extendedClientCapabilities = { classFileContentsSupport = true } },
+    settings = settings,
     on_attach = function(client)
       client.server_capabilities.documentFormattingProvider = false
       client.server_capabilities.documentRangeFormattingProvider = false
