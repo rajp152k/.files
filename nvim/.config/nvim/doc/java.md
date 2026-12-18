@@ -74,6 +74,11 @@ For Android Gradle, make the SDK available through the project's `local.properti
 JDTLS_GRADLE_JAVA_HOME=/opt/homebrew/opt/openjdk@17/libexec/openjdk.jdk/Contents/Home nvim path/to/MainActivity.java
 ```
 
+### Android navigation limits
+
+- **Java:** In an AGP 7.3 / SDK 33 project, JDTLS resolved project-local hover, definitions, and references. Hover on `android.app.Activity` worked, but its definition failed with `Missing system library`.
+- **Kotlin:** The JetBrains Kotlin LSP resolved cross-file definitions in a Kotlin/JVM Gradle project. In an AGP 7.3 / Kotlin 1.8.22 / SDK 33 project, it reported a successful import but returned no local hover, definitions, or references, and no hover or definition for `Activity`. [Android Gradle Plugin support is experimental](https://kotlinlang.org/docs/kotlin-lsp.html). Use Android Studio when you need Kotlin Android or SDK source navigation on this stack.
+
 Each canonical Java root has a path-hashed index under `stdpath('cache')/jdtls/projects`. On macOS, concurrent editors reserve separate index slots with `shlock`. The `lockf` process holds a lock for the JVM lifetime. Finished editors' slots are reused. On systems without these tools, each editor uses a session-specific index directory. The old basename-only HCM index is not deleted or reused by this setup.
 
 ## Configuration
