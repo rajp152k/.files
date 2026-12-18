@@ -104,6 +104,17 @@ vim.api.nvim_create_autocmd('LspAttach', {
   end,
 })
 
+-- Launchers may omit Homebrew's bin directory. Prefer the current shell's SDK.
+local dart = vim.fn.exepath('dart')
+if dart == '' then
+  for _, candidate in ipairs { '/opt/homebrew/bin/dart', '/usr/local/bin/dart' } do
+    if vim.fn.executable(candidate) == 1 then
+      dart = candidate
+      break
+    end
+  end
+end
+
 -- Keep all supported languages available for code exploration.
 -- The matching Mason packages are listed below; Dart ships with Flutter.
 --  See `:help lsp-config` for information about keys and how to configure
@@ -112,7 +123,7 @@ local servers = {
   clangd = {},
   gopls = {},
   jdtls = require('custom.java').config(),
-  dartls = {},
+  dartls = dart == '' and {} or { cmd = { dart, 'language-server', '--protocol=lsp' } },
   pyright = {},
   ruff = {
     on_attach = function(client)
