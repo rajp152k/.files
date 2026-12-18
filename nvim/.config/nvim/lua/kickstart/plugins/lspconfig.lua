@@ -124,6 +124,10 @@ local servers = {
   gopls = {},
   jdtls = require('custom.java').config(),
   dartls = dart == '' and {} or { cmd = { dart, 'language-server', '--protocol=lsp' } },
+  kotlin_lsp = {
+    -- Import the whole Gradle build instead of a nested Android app module.
+    root_markers = { { 'settings.gradle', 'settings.gradle.kts' }, { 'pom.xml', 'build.gradle', 'build.gradle.kts', 'workspace.json' } },
+  },
   pyright = {},
   ruff = {
     on_attach = function(client)
@@ -210,6 +214,7 @@ local ensure_installed = {
   'clangd',
   'gopls',
   'jdtls',
+  'kotlin-lsp',
   'pyright',
   'ruff',
   'eslint-lsp',
