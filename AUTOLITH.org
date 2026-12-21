@@ -40,6 +40,12 @@ a user-local init.lisp change, or a private image commit.
   execution to a safe boundary during a turn. Reload the user init to
   register both commands and the Bit-Mage theme without restarting.
 
+- Neovim resolves =@handle= through the local Autolith world before invoking
+  Agentic's restore-by-ID API. The tracked adapter is
+  =nvim/.config/nvim/scripts/autolith-resolve.lisp=, launched with =autolith client=.
+  Verified a live handle, both ID forms, and an unknown handle through the
+  Neovim menu. Remove the helper when the ACP client can resolve handles natively.
+
 * Candidates
 
 Record only concrete improvements with evidence of recurring value. Remove
