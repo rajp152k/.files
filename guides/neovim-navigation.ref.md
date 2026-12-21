@@ -16,7 +16,7 @@
 
 ## Autolith chat
 
-- Press `Space a n`, choose **Open existing session**, and enter an `@handle` or a channel ID. Paste IDs from `autolith status` as shown. Handle lookup requires `sbcl` on `PATH`.
+- Press `Space a n`, choose **Open existing session**, and enter an `@handle` or a channel ID. Paste IDs from `autolith status` as shown. If the channel is already attached, close its other view before retrying. Reopening requires `sbcl` on `PATH`.
 - Press `Space a o` to toggle the chat and `Space a a` to add the current selection or file to its context.
 
 ## Git hunks

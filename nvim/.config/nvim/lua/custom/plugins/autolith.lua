@@ -23,28 +23,28 @@ vim.keymap.set({ 'n', 'v' }, '<leader>ao', function()
 end, { desc = 'Toggle Autolith chat' })
 
 local function open_autolith_session(target)
-  local agentic = require('agentic')
-  if target:sub(1, 1) == '@' then
-    if vim.fn.executable('sbcl') == 0 then
-      vim.notify('Opening Autolith handles requires sbcl on PATH.', vim.log.levels.ERROR)
-      return
-    end
-    local resolver = vim.fs.joinpath(vim.fn.stdpath('config'), 'scripts', 'autolith-resolve.lisp')
-    vim.system({ 'autolith', 'client', '--', 'sbcl', '--script', resolver, target }, { text = true, timeout = 5000 },
-      vim.schedule_wrap(function(result)
-        local id = vim.trim(result.stdout or '')
-        if result.code == 0 and id:match('^%S+$') then
-          agentic.restore_session_by_id(id)
-        else
-          vim.notify('Could not resolve Autolith handle ' .. target, vim.log.levels.WARN)
-        end
-      end))
-  else
-    -- Keep accepting both the displayed and canonical forms without a lookup.
-    local digit = '[1-9A-HJ-NP-Za-km-z]'
-    local id = target:gsub('^(' .. digit .. ')-(' .. digit:rep(6) .. ')$', '%1%2')
-    agentic.restore_session_by_id(id)
+  if vim.fn.executable('sbcl') == 0 then
+    vim.notify('Checking Autolith channel attachments requires sbcl on PATH.', vim.log.levels.ERROR)
+    return
   end
+
+  -- `autolith status` displays the ID with a hyphen; ACP requires the canonical ID.
+  local digit = '[1-9A-HJ-NP-Za-km-z]'
+  local query = target:gsub('^(' .. digit .. ')-(' .. digit:rep(6) .. ')$', '%1%2')
+  local resolver = vim.fs.joinpath(vim.fn.stdpath('config'), 'scripts', 'autolith-resolve.lisp')
+  vim.system({ 'autolith', 'client', '--', 'sbcl', '--script', resolver, query }, { text = true, timeout = 5000 },
+    vim.schedule_wrap(function(result)
+      local id = vim.trim(result.stdout or '')
+      if result.code == 0 and id:match('^%S+$') then
+        require('agentic').restore_session_by_id(id)
+      elseif result.code == 3 then
+        vim.notify('Autolith channel ' .. target .. ' is already attached. Close its other view before reopening.', vim.log.levels.ERROR)
+      elseif result.code == 2 then
+        vim.notify('Could not resolve Autolith handle ' .. target, vim.log.levels.ERROR)
+      else
+        vim.notify('Could not check attachments for Autolith channel ' .. target, vim.log.levels.ERROR)
+      end
+    end))
 end
 vim.keymap.set({ 'n', 'v' }, '<leader>an', function()
   vim.ui.select({ 'New session', 'Open existing session' }, { prompt = 'Autolith session:' }, function(choice)

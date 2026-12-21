@@ -1,5 +1,5 @@
-;;;; Resolve an Autolith handle without opening its conversation.
-;;;; Run via `autolith client -- sbcl --script autolith-resolve.lisp @handle`.
+;;;; Resolve an Autolith target and check attachments without opening it.
+;;;; Run via `autolith client -- sbcl --script autolith-resolve.lisp TARGET`.
 
 (require :sb-bsd-sockets)
 
@@ -35,7 +35,34 @@
       (error "Unexpected world reply."))
     (values (getf reply :result) (getf reply :error))))
 
-(defun resolve-handle (target endpoint)
+(defun channel-attached-p (stream id)
+  (loop with offset = 0 and revision = nil and topology = nil
+        for request-id from 3
+        for fields = (list :offset offset :limit 16)
+        for page = (apply #'request stream :catalogue request-id
+                          (if revision
+                              (append fields (list :revision revision :topology-revision topology))
+                              fields))
+        do (unless (and page (not (getf page :stale-p)))
+             (error "Could not read a consistent catalogue."))
+           (dolist (record (getf page :records))
+             (when (and (eq (getf record :kind) :status)
+                        (equal (getf record :channel-id) id))
+               (return-from channel-attached-p (getf record :terminal-attached-p))))
+           (setf offset (getf page :next-offset)
+                 revision (getf page :revision)
+                 topology (getf page :topology-revision))
+        while offset))
+
+(defun canonical-target (stream target)
+  (if (and (plusp (length target)) (char= (char target 0) #\@))
+      (let ((id (getf (request stream :resolve 2 :designator target) :channel-id)))
+        (unless (and (stringp id) (plusp (length id)))
+          (sb-ext:exit :code 2))
+        id)
+      target))
+
+(defun check-target (target endpoint)
   (destructuring-bind (kind &key host port token version server-id) endpoint
     (unless (and (eq kind :endpoint) (eql version 1) (equal host "127.0.0.1"))
       (error "Unsupported local world endpoint."))
@@ -50,21 +77,18 @@
                (let ((hello (request stream :hello 1 :token token :versions '(1) :capabilities nil)))
                  (unless (and (eql (getf hello :version) 1) (equal (getf hello :server-id) server-id))
                    (error "Could not authenticate the local world.")))
-               (setf *resolve-stage* "looking up the handle")
-               (multiple-value-bind (result failure) (request stream :resolve 2 :designator target)
-                 (when (eq (getf failure :code) :not-found)
-                   (write-line "No Autolith conversation matches that handle." *error-output*)
-                   (sb-ext:exit :code 2))
-                 (let ((id (getf result :channel-id)))
-                   (unless (and (stringp id) (plusp (length id)))
-                     (error "Missing channel ID."))
-                   id))))
+               (setf *resolve-stage* "resolving the channel")
+               (let ((id (canonical-target stream target)))
+                 (setf *resolve-stage* "checking channel attachments")
+                 (when (channel-attached-p stream id)
+                   (sb-ext:exit :code 3))
+                 id)))
         (sb-bsd-sockets:socket-close socket)))))
 
 (handler-case
     (with-open-stream (input (sb-sys:make-fd-stream 0 :input t :element-type '(unsigned-byte 8)))
-      (write-line (resolve-handle (second sb-ext:*posix-argv*) (read-frame input))))
+      (write-line (check-target (second sb-ext:*posix-argv*) (read-frame input))))
   (error (condition)
     ;; Do not print a condition: it may contain the endpoint credentials.
-    (format *error-output* "Autolith handle resolution failed while ~A (~A).~%" *resolve-stage* (type-of condition))
+    (format *error-output* "Autolith restore check failed while ~A (~A).~%" *resolve-stage* (type-of condition))
     (sb-ext:exit :code 1)))
