@@ -23,7 +23,19 @@ vim.keymap.set({ 'n', 'v' }, '<leader>ao', function()
 end, { desc = 'Toggle Autolith chat' })
 
 vim.keymap.set({ 'n', 'v' }, '<leader>an', function()
-  require('agentic').new_session()
-end, { desc = '[A] new Autolith sessio[N]' })
+  vim.ui.select({ 'New session', 'Open existing session by ID' }, { prompt = 'Autolith session:' }, function(choice)
+    if choice == 'New session' then
+      require('agentic').new_session()
+    elseif choice == 'Open existing session by ID' then
+      -- Autolith supports session/load but does not advertise session/list.
+      vim.ui.input({ prompt = 'Autolith channel ID (see autolith status): ' }, function(input)
+        local id = vim.trim(input or '')
+        if id ~= '' then
+          require('agentic').restore_session_by_id(id)
+        end
+      end)
+    end
+  end)
+end, { desc = 'New or open Autolith session' })
 
 -- vim: ts=2 sts=2 sw=2 et

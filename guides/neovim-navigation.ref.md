@@ -14,6 +14,11 @@
 - Save your changes before reloading. Restart Neovim after plugin configuration changes.
 - In Conjure buffers, press `Space e R` to evaluate the root form.
 
+## Autolith chat
+
+- Press `Space a n` to start a new session or open an existing one by channel ID. Run `autolith status` in a terminal to find IDs for hosted channels.
+- Press `Space a o` to toggle the chat and `Space a a` to add the current selection or file to its context.
+
 ## Git hunks
 
 - Press `]h` or `[h` for the next or previous hunk in a tracked file or either Diffview code pane.
