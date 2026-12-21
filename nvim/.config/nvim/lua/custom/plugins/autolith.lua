@@ -30,6 +30,9 @@ vim.keymap.set({ 'n', 'v' }, '<leader>an', function()
       -- Autolith supports session/load but does not advertise session/list.
       vim.ui.input({ prompt = 'Autolith channel ID (see autolith status): ' }, function(input)
         local id = vim.trim(input or '')
+        -- Accept the display form used by `autolith status` and `autolith open`.
+        local digit = '[1-9A-HJ-NP-Za-km-z]'
+        id = id:gsub('^(' .. digit .. ')-(' .. digit:rep(6) .. ')$', '%1%2')
         if id ~= '' then
           require('agentic').restore_session_by_id(id)
         end

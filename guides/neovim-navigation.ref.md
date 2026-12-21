@@ -16,7 +16,7 @@
 
 ## Autolith chat
 
-- Press `Space a n` to start a new session or open an existing one by channel ID. Run `autolith status` in a terminal to find IDs for hosted channels.
+- Press `Space a n` to start a new session or open an existing one by channel ID. Paste the ID as printed by `autolith status`, with or without its display hyphen.
 - Press `Space a o` to toggle the chat and `Space a a` to add the current selection or file to its context.
 
 ## Git hunks
