@@ -23,22 +23,19 @@ a user-local init.lisp change, or a private image commit.
   to update the channel's shared @handle and set its catalogue title to the
   same name. The title override survives channel re-registration without
   rewriting the transcript's automatic title.
-  The default is =chatgpt/gpt-6-luna=; use =:recon-model= for a one-off
-  override. Verified with a live Luna request, a world change-feed revision,
-  fresh completion results, and title persistence across reopen on an isolated
-  channel. Remove the init load and extension when this is available natively.
+  The default inference model is =chatgpt/gpt-6-luna=; use =(recon "handle")=
+  to skip inference. On 0.79 the command runs at a safe provider boundary, and
+  the reverse transcript reader owns its source lock. Verified excerpt reading,
+  explicit renaming, and title preservation across re-registration with an
+  isolated world. Remove the extension when this is available natively.
 
-- =(bit-mage)= selects the tracked user-init theme in
-  =autolith/.config/autolith/bit-mage.lisp=. It uses the same style-table and
-  live repaint path as Almighty, while inheriting Ghostty's default colors.
-  Use =(bit-mage :autolith)= to switch back. Theme selection is runtime-only:
-  the built-in durable setting accepts only its stock themes. Verified RGB
-  style output and delivery to an attached client. Remove the extension when
-  Autolith supports registering and persisting user themes natively.
-
-  On Autolith 0.76.0, both commands use =:busy-behavior :apply= to defer
-  execution to a safe boundary during a turn. Reload the user init to
-  register both commands and the Bit-Mage theme without restarting.
+- =(bit-mage)= selects the tracked palette in
+  =autolith/.config/autolith/bit-mage.lisp=. The command in =init.lisp= loads
+  the palette on demand in the attached terminal client. Use
+  =(bit-mage :autolith)= to switch back. Theme selection is runtime-only and
+  inherits Ghostty's default colors in Bit-Mage. Verified theme selection, RGB
+  styles, and restoration in an already-attached client on 0.79. Remove the
+  extension when Autolith supports registering and persisting user themes natively.
 
 - Neovim resolves =@handle= through the local Autolith world before invoking
   Agentic's restore-by-ID API. The tracked adapter is
