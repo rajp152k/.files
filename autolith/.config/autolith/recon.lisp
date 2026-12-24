@@ -15,19 +15,16 @@
   "Collect up to six recent user and assistant excerpts in chronological order."
   (let ((messages nil) (count 0))
     (when (conversation-persisted-p conversation)
-      (with-recursive-lock-held ((conversation-append-lock conversation))
-        (call-with-file-lock
-         (conversation-picker-source-lock-pathname (conversation-pathname conversation))
-         (lambda ()
-           (block recent
-             (conversation-map-records-reverse
-              conversation
-              (lambda (record)
-                (let ((text (conversation--record-preview record)))
-                  (when (non-empty-string-p text)
-                    (push (subseq text 0 (min (length text) 1500)) messages)
-                    (when (= (incf count) 6)
-                      (return-from recent)))))))))))
+      ;; The reverse mapper takes its own source lock while buffering the tail.
+      (block recent
+        (conversation-map-records-reverse
+         conversation
+         (lambda (record)
+           (let ((text (conversation--record-preview record)))
+             (when (non-empty-string-p text)
+               (push (subseq text 0 (min (length text) 1500)) messages)
+               (when (= (incf count) 6)
+                 (return-from recent))))))))
     messages))
 
 (defun recon-infer-handle (configuration context model)
@@ -88,11 +85,11 @@
     (unless (equal (channel-title channel) handle)
       (world-channel-update configuration id :title handle))
     (application-world-sync application)
-    (application-present application
-                       (terminal-notice-line
-                        (if (string= before handle)
-                            (format nil "Channel title: ~A" handle)
-                            (format nil "@~A is now @~A (title: ~A)" before handle handle))))
+    (application-present-document
+     application
+     (document-line (if (string= before handle)
+                        (format nil "Channel title: ~A" handle)
+                        (format nil "@~A is now @~A (title: ~A)" before handle handle))))
     handle))
 (define-application-command user-recon-command
     (:name "recon"
@@ -113,7 +110,8 @@
                                                    (conversation-identifier conversation)))))
     (cond
       ((not participant)
-       (application-present application (terminal-notice-line "No agent to rename in this channel."))
+       (application-present-document
+        application (document-line "No agent to rename in this channel."))
        (values :continue nil))
       (t
        (let ((name (if handle-p
@@ -124,5 +122,6 @@
          (if name
              (values :continue (recon-apply-name application participant name))
              (progn
-                 (application-present application (terminal-notice-line "No clear task name found."))
+               (application-present-document
+                application (document-line "No clear task name found."))
                (values :continue nil))))))))

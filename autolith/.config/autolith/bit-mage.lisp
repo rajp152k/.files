@@ -44,16 +44,7 @@
       (append (remove :bit-mage *terminal-themes* :key #'terminal-theme-name)
               (list (make-terminal-theme :name :bit-mage :style-table (bit-mage-style-table)))))
 
-(define-application-command user-bit-mage-command
-    (:name "bit-mage"
-     :argument "[:bit-mage | :autolith | :almighty]"
-     :description "switch terminal themes for this session"
-     :tip "Use (bit-mage) to apply the theme, or (bit-mage :autolith) to restore the default."
-     :busy-behavior :apply
-     :terminal-behavior :shared)
-    (application &optional (theme :bit-mage))
-  ;; The native setting validates before init loads, so don't persist a custom keyword.
-  (if (and (slot-boundp application 'ui) (application-ui application))
-      (terminal-ui-set-theme (application-ui application) theme)
-      (terminal-theme-install theme))
-  :continue)
+(defun bit-mage-select-theme (theme)
+  "Select THEME in this terminal client without changing saved preferences."
+  (terminal-theme-install theme)
+  theme)
