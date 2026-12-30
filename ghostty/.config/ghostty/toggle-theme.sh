@@ -36,11 +36,11 @@ if [ "$preset" = bit-mage ]; then
     warning='#b6ff00' bell='#ffffff' border='#4b4268' selection='#2a0040'
     selection_fg=$fg
 else
-    # Match the paper, ink and accents in themes/solarized-light-high-contrast.
-    bg='#fdf6e3' fg='#002b36' accent='#004b87' muted='#16434f'
-    normal='#002b36' bright='#005955' activity='#eee8d5'
-    warning='#694600' bell='#a42020' border='#16434f' selection='#402064'
-    selection_fg=$bg
+    # Warm paper chrome with Solarized ink and one deep teal accent.
+    bg='#eee8d5' fg='#002b36' accent='#005955' muted='#40565c'
+    normal=$fg bright=$accent activity='#ded8c9'
+    warning='#694600' bell='#a42020' border='#657b83' selection='#002b36'
+    selection_fg='#fdf6e3'
 fi
 
 tmux -S "$socket" \
