@@ -9,7 +9,6 @@ alias wn1="watch -n 1"
 
 #nvim
 alias nvim=$HOME/source/tools/nvim/nvim-macos-arm64/bin/nvim
-alias vi='nvim'
 
 alias spi='cd $HOME/source/scratch/pi && pi'
 
