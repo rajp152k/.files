@@ -1,5 +1,5 @@
 # The optional local override is written by the tmux theme toggle.
-theme = Builtin Solarized Light
+theme = solarized-light-high-contrast
 config-file = ?active-theme.conf
 keybind = super+shift+t=csi:997~
 font-family = "OpenMono Nerd"
@@ -9,7 +9,7 @@ background-opacity = 1.0
 minimum-contrast = 1.0
 
 
-# Fixed block cursor; the theme supplies its colors and violet selection.
+# Fixed block cursor; the theme supplies cursor and selection colors.
 cursor-style = block
 cursor-style-blink = false
 
