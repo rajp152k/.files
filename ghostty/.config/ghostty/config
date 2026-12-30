@@ -1,14 +1,13 @@
-# Bit-Mage: green text, violet selection, and distinct ANSI colors.
-theme = bit-mage
+# The optional local override is written by the tmux theme toggle.
+theme = Builtin Solarized Light
+config-file = ?active-theme.conf
+keybind = super+shift+t=csi:997~
 font-family = "OpenMono Nerd"
 font-style = Bold
 font-size = 14
 background-opacity = 1.0
 minimum-contrast = 1.0
 
-# A static, square #00ff00 frame around the terminal viewport.
-custom-shader = shaders/green-border.glsl
-custom-shader-animation = false
 
 # Fixed block cursor; the theme supplies its colors and violet selection.
 cursor-style = block
