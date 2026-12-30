@@ -2,9 +2,9 @@
 theme = solarized-light-high-contrast
 config-file = ?active-theme.conf
 keybind = super+shift+t=csi:997~
-font-family = "OpenMono Nerd"
-font-style = Bold
-font-size = 14
+font-family = "Iosevka Term Slab"
+font-style = Medium
+font-size = 15
 background-opacity = 1.0
 minimum-contrast = 1.0
 

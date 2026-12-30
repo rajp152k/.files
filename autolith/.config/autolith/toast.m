@@ -52,8 +52,8 @@ static NSPanel *card(NSString *name) {
 
     NSString *handle = [name hasPrefix:@"@"] ? name : [@"@" stringByAppendingString:name];
     NSTextField *label = [NSTextField wrappingLabelWithString:[@"✓  " stringByAppendingString:handle]];
-    label.font = [NSFont fontWithName:@"OpenMonoNerd-Bold" size:14]
-        ?: [NSFont monospacedSystemFontOfSize:14 weight:NSFontWeightBold];
+    label.font = [NSFont fontWithName:@"IosevkaTermSlab-Medium" size:15]
+        ?: [NSFont monospacedSystemFontOfSize:15 weight:NSFontWeightMedium];
     label.lineBreakMode = NSLineBreakByWordWrapping;
 
     const CGFloat padX = 10, padY = 7;
