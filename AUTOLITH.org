@@ -29,13 +29,10 @@ a user-local init.lisp change, or a private image commit.
   explicit renaming, and title preservation across re-registration with an
   isolated world. Remove the extension when this is available natively.
 
-- =(bit-mage)= selects the tracked palette in
-  =autolith/.config/autolith/bit-mage.lisp=. The command in =init.lisp= loads
-  the palette on demand in the attached terminal client. Use
-  =(bit-mage :autolith)= to switch back. Theme selection is runtime-only and
-  inherits Ghostty's default colors in Bit-Mage. Verified theme selection, RGB
-  styles, and restoration in an already-attached client on 0.79. Remove the
-  extension when Autolith supports registering and persisting user themes natively.
+- The terminal client init in =autolith/.config/autolith/tui.lisp= applies
+  a gray-beige status bar for Ghostty's Solarized Light preset. It leaves the
+  selected Autolith theme alone and uses its native status colors in Bit-Mage.
+  Verified both directions in an attached read-only client on 0.81.3.
 
 - Neovim resolves =@handle= through the local Autolith world before invoking
   Agentic's restore-by-ID API. The tracked adapter is
