@@ -19,6 +19,24 @@ static NSRect ghosttyBounds(void) {
     return NSZeroRect;
 }
 
+static BOOL bitMageActive(void) {
+    NSString *root = NSProcessInfo.processInfo.environment[@"XDG_CONFIG_HOME"];
+    if (!root.length) root = [NSHomeDirectory() stringByAppendingPathComponent:@".config"];
+    NSString *path = [root stringByAppendingPathComponent:@"ghostty/active-theme.conf"];
+    NSString *state = [NSString stringWithContentsOfFile:path encoding:NSUTF8StringEncoding error:NULL];
+    return [[state componentsSeparatedByString:@"\n"].firstObject isEqualToString:@"theme = bit-mage"];
+}
+
+static void styleCard(NSPanel *panel, BOOL bitMage) {
+    NSColor *ink = bitMage ? [NSColor colorWithSRGBRed:0 green:1 blue:0 alpha:1]
+                          : [NSColor colorWithSRGBRed:0 green:43./255 blue:54./255 alpha:1];
+    NSColor *paper = bitMage ? [NSColor colorWithSRGBRed:.0196 green:.0196 blue:.0196 alpha:.5]
+                            : [NSColor colorWithSRGBRed:253./255 green:246./255 blue:227./255 alpha:1];
+    panel.contentView.layer.backgroundColor = paper.CGColor;
+    panel.contentView.layer.borderColor = ink.CGColor;
+    NSTextField *label = (NSTextField *)panel.contentView.subviews.firstObject;
+    label.textColor = ink;
+}
 static NSPanel *card(NSString *name) {
     NSPanel *p = [[ToastPanel alloc] initWithContentRect:NSZeroRect styleMask:NSWindowStyleMaskBorderless | NSWindowStyleMaskNonactivatingPanel backing:NSBackingStoreBuffered defer:NO];
     p.opaque = NO;
@@ -30,16 +48,12 @@ static NSPanel *card(NSString *name) {
     p.collectionBehavior = NSWindowCollectionBehaviorMoveToActiveSpace | NSWindowCollectionBehaviorFullScreenAuxiliary | NSWindowCollectionBehaviorTransient | NSWindowCollectionBehaviorIgnoresCycle;
     NSView *body = p.contentView;
     body.wantsLayer = YES;
-    NSColor *green = [NSColor colorWithSRGBRed:0 green:1 blue:0 alpha:1];
-    body.layer.backgroundColor = [NSColor colorWithSRGBRed:.0196 green:.0196 blue:.0196 alpha:.5].CGColor;
-    body.layer.borderColor = green.CGColor;
     body.layer.borderWidth = 1;
 
     NSString *handle = [name hasPrefix:@"@"] ? name : [@"@" stringByAppendingString:name];
     NSTextField *label = [NSTextField wrappingLabelWithString:[@"✓  " stringByAppendingString:handle]];
     label.font = [NSFont fontWithName:@"OpenMonoNerd-Bold" size:14]
         ?: [NSFont monospacedSystemFontOfSize:14 weight:NSFontWeightBold];
-    label.textColor = green;
     label.lineBreakMode = NSLineBreakByWordWrapping;
 
     const CGFloat padX = 10, padY = 7;
@@ -120,7 +134,11 @@ int main(int argc, char **argv) { @autoreleasepool {
                 [p orderOut:nil]; [cards removeObject:p]; layout();
             });
         }
-        if (cards.count) layout();
+        if (cards.count) {
+            BOOL bitMage = bitMageActive();
+            for (NSPanel *panel in cards) styleCard(panel, bitMage);
+            layout();
+        }
     }];
     [NSApp run];
 } return 0; }
