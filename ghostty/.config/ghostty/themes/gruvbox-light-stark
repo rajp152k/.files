@@ -1,0 +1,23 @@
+# Gruvbox hard paper with near-black ink and dark ANSI accents.
+background = #f9f5d7
+foreground = #1d2021
+cursor-color = #1d2021
+cursor-text = #f9f5d7
+selection-background = #3c3836
+selection-foreground = #f9f5d7
+palette = 0=#1d2021
+palette = 1=#9d0006
+palette = 2=#3b4600
+palette = 3=#713400
+palette = 4=#173f5f
+palette = 5=#702653
+palette = 6=#145347
+palette = 7=#f9f5d7
+palette = 8=#504945
+palette = 9=#b3190b
+palette = 10=#495300
+palette = 11=#8f3f00
+palette = 12=#205078
+palette = 13=#8f3f71
+palette = 14=#20604b
+palette = 15=#ffffff

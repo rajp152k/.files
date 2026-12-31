@@ -36,10 +36,10 @@ if [ "$preset" = bit-mage ]; then
     warning='#b6ff00' bell='#ffffff' border='#4b4268' selection='#2a0040'
     selection_fg=$fg
 else
-    bg='#ebdbb2' fg='#3c3836' accent='#427b58' muted='#665c54'
-    normal=$fg bright=$accent activity='#d5c4a1'
-    warning='#8f3f00' bell='#9d0006' border='#7c6f64' selection='#504945'
-    selection_fg='#fbf1c7'
+    bg='#1d2021' fg='#f9f5d7' accent='#fabd2f' muted=$fg
+    normal=$fg bright=$accent activity='#3c3836'
+    warning='#fabd2f' bell='#fb4934' border='#504945' selection='#fabd2f'
+    selection_fg=$bg
 fi
 
 tmux -S "$socket" \
