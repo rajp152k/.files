@@ -9,7 +9,7 @@ current() {
     if [ -f "$state" ] && [ "$(head -n 1 "$state")" = 'theme = bit-mage' ]; then
         printf '%s\n' bit-mage
     else
-        printf '%s\n' solarized-light
+        printf '%s\n' gruvbox-light
     fi
 }
 
@@ -19,7 +19,7 @@ if [ "$mode" = toggle ]; then
     file=$(mktemp "$config/.active-theme.XXXXXXXX")
     trap 'rm -f "$file"' EXIT
     if [ "$preset" = bit-mage ]; then
-        preset=solarized-light
+        preset=gruvbox-light
         printf '%s\n' '# Use the default theme from config.' > "$file"
     else
         preset=bit-mage
@@ -36,11 +36,10 @@ if [ "$preset" = bit-mage ]; then
     warning='#b6ff00' bell='#ffffff' border='#4b4268' selection='#2a0040'
     selection_fg=$fg
 else
-    # Warm paper chrome with Solarized ink and one deep teal accent.
-    bg='#eee8d5' fg='#002b36' accent='#005955' muted='#40565c'
-    normal=$fg bright=$accent activity='#ded8c9'
-    warning='#694600' bell='#a42020' border='#657b83' selection='#002b36'
-    selection_fg='#fdf6e3'
+    bg='#ebdbb2' fg='#3c3836' accent='#427b58' muted='#665c54'
+    normal=$fg bright=$accent activity='#d5c4a1'
+    warning='#8f3f00' bell='#9d0006' border='#7c6f64' selection='#504945'
+    selection_fg='#fbf1c7'
 fi
 
 tmux -S "$socket" \

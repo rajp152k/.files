@@ -29,10 +29,8 @@ a user-local init.lisp change, or a private image commit.
   explicit renaming, and title preservation across re-registration with an
   isolated world. Remove the extension when this is available natively.
 
-- The terminal client init in =autolith/.config/autolith/tui.lisp= applies
-  a gray-beige status bar for Ghostty's Solarized Light preset. It leaves the
-  selected Autolith theme alone and uses its native status colors in Bit-Mage.
-  Verified both directions in an attached read-only client on 0.81.3.
+- The terminal client init in =autolith/.config/autolith/tui.lisp= uses
+  Gruvbox Light colors for the status bar when Ghostty uses its light preset.
 
 - Neovim resolves =@handle= through the local Autolith world before invoking
   Agentic's restore-by-ID API. The tracked adapter is

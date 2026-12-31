@@ -1,5 +1,5 @@
 # The optional local override is written by the tmux theme toggle.
-theme = solarized-light-high-contrast
+theme = Gruvbox Light
 config-file = ?active-theme.conf
 keybind = super+shift+t=csi:997~
 font-family = "Iosevka Term Slab"
