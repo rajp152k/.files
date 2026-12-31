@@ -95,6 +95,8 @@ int main(int argc, char **argv) { @autoreleasepool {
 
     [NSApplication.sharedApplication setActivationPolicy:NSApplicationActivationPolicyAccessory];
     NSMutableArray<NSPanel *> *cards = [NSMutableArray array];
+    NSSound *ting = [[NSSound alloc] initWithContentsOfFile:@"/System/Library/Sounds/Ping.aiff"
+                                              byReference:YES];
     void (^layout)(void) = ^{
         BOOL active = [NSWorkspace.sharedWorkspace.frontmostApplication.bundleIdentifier
                        isEqualToString:@"com.mitchellh.ghostty"];
@@ -114,6 +116,7 @@ int main(int argc, char **argv) { @autoreleasepool {
     [NSTimer scheduledTimerWithTimeInterval:.2 repeats:YES block:^(NSTimer *timer) {
         NSArray *files = [[fm contentsOfDirectoryAtPath:queue.path error:NULL]
                           sortedArrayUsingSelector:@selector(compare:)];
+        BOOL newToast = NO;
         for (NSString *file in files) {
             if (![file.pathExtension isEqualToString:@"toast"]) continue;
             NSURL *url = [queue URLByAppendingPathComponent:file];
@@ -129,11 +132,13 @@ int main(int argc, char **argv) { @autoreleasepool {
             if (age >= 30) continue;
             NSPanel *p = card(name);
             [cards addObject:p];
+            newToast = YES;
             dispatch_after(dispatch_time(DISPATCH_TIME_NOW, (int64_t)((30 - MAX(age, 0)) * NSEC_PER_SEC)),
                            dispatch_get_main_queue(), ^{
                 [p orderOut:nil]; [cards removeObject:p]; layout();
             });
         }
+        if (newToast && !ting.isPlaying) [ting play];
         if (cards.count) {
             BOOL bitMage = bitMageActive();
             for (NSPanel *panel in cards) styleCard(panel, bitMage);
