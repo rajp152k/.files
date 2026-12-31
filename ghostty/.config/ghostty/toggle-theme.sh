@@ -30,6 +30,7 @@ if [ "$mode" = toggle ]; then
     pkill -USR2 -u "$(id -u)" -x ghostty || :
 fi
 
+pane_label=' #{pane_index}: #{pane_title} '
 if [ "$preset" = bit-mage ]; then
     bg='#000000' fg='#22dd22' accent='#00ff00' muted='#7b68ee'
     normal='#00b300' bright='#39ff14' activity='#006600'
@@ -40,6 +41,7 @@ else
     normal=$fg bright=$accent activity='#3c3836'
     warning='#fabd2f' bell='#fb4934' border='#504945' selection='#fabd2f'
     selection_fg=$bg
+    pane_label="#{?pane_active,#[bold fg=$bg bg=$accent],#[fg=$fg bg=$bg]}$pane_label#[default]"
 fi
 
 tmux -S "$socket" \
@@ -51,8 +53,9 @@ tmux -S "$socket" \
     set -g window-status-last-style "bg=$bg,fg=$bright" \; \
     set -g window-status-activity-style "bold,bg=$activity,fg=$warning" \; \
     set -g window-status-bell-style "bold,bg=$bell,fg=$bg" \; \
-    set -g pane-border-style "fg=$border" \; \
-    set -g pane-active-border-style "fg=$bright" \; \
+    set -g pane-border-format "$pane_label" \; \
+    set -g pane-border-style "fg=$border,bg=default" \; \
+    set -g pane-active-border-style "fg=$bright,bg=default" \; \
     set -g message-style "bg=$accent,fg=$bg" \; \
     set -g message-command-style "bold,bg=$bg,fg=$bright" \; \
     set -g mode-style "bold,bg=$selection,fg=$selection_fg" \; \
