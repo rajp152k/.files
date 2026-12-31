@@ -32,12 +32,12 @@ fi
 
 pane_label=' #{pane_index}: #{pane_title} '
 if [ "$preset" = bit-mage ]; then
-    bg='#000000' fg='#22dd22' accent='#00ff00' muted='#7b68ee'
+    bg='#000000' fg='#22dd22' accent='#00ff00'
     normal='#00b300' bright='#39ff14' activity='#006600'
     warning='#b6ff00' bell='#ffffff' border='#4b4268' selection='#2a0040'
     selection_fg=$fg
 else
-    bg='#1d2021' fg='#f9f5d7' accent='#fabd2f' muted=$fg
+    bg='#1d2021' fg='#f9f5d7' accent='#fabd2f'
     normal=$fg bright=$accent activity='#3c3836'
     warning='#fabd2f' bell='#fb4934' border='#504945' selection='#fabd2f'
     selection_fg=$bg
@@ -46,8 +46,9 @@ fi
 
 tmux -S "$socket" \
     set -g status-style "bg=$bg,fg=$fg" \; \
-    set -g status-left "#[bold,bg=$accent,fg=$bg] #S #[nobold,bg=$bg,fg=$muted]│" \; \
-    set -g status-right "#[fg=$muted]│ #[bold,fg=$accent]%H:%M #[fg=$muted]// #[fg=$bright]%Y-%m-%d " \; \
+    set -g status-justify absolute-centre \; \
+    set -g status-left "#[bold,bg=$accent,fg=$bg] #S " \; \
+    set -g status-right "#[bold,fg=$accent] %H:%M  #[nobold,fg=$bright]%Y-%m-%d " \; \
     set -g window-status-style "bg=$bg,fg=$normal" \; \
     set -g window-status-current-style "bold,bg=$accent,fg=$bg" \; \
     set -g window-status-last-style "bg=$bg,fg=$bright" \; \
