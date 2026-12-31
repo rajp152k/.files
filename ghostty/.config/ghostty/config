@@ -11,6 +11,7 @@ minimum-contrast = 1.0
 # Continue terminal cell backgrounds through any leftover viewport pixels.
 window-padding-x = 0
 window-padding-y = 0
+window-padding-balance = true
 window-padding-color = extend
 
 
