@@ -6,6 +6,7 @@ font-family = "Iosevka Term Slab"
 font-style = Medium
 font-size = 15
 adjust-cell-height = -2
+adjust-font-baseline = -2
 background-opacity = 1.0
 minimum-contrast = 1.0
 
