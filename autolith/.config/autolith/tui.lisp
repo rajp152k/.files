@@ -9,7 +9,7 @@
              (:status-accent "#fabd2f" t) (:status-model "#fabd2f" t)
              (:status-effort "#fe8019" t) (:status-branch "#f9f5d7" t)
              (:compaction-label "#fe8019" t) (:status-progress-track "#f9f5d7" nil)
-             (:status-progress-fill "#fabd2f" t))
+             (:status-progress-fill "#fe8019" t))
            collect (cons name (make-style :foreground (hex-color ink :fallback :white)
                                           :background background :bold bold)))
      (terminal--status-gradient (subseq *terminal-context-gradient-names* 0 6)
@@ -17,7 +17,7 @@
      (rest (terminal--status-gradient (nthcdr 5 *terminal-context-gradient-names*)
                                       background :from "#fabd2f" :to "#fb4934"))
      (terminal--status-gradient *terminal-annealing-fade-names* background
-                                :from "#f9f5d7" :to "#fabd2f" :bold t))))
+                                :from "#f9f5d7" :to "#fe8019" :bold t))))
 
 (defun gruvbox-status-p ()
   (let* ((xdg (uiop:getenv "XDG_CONFIG_HOME"))

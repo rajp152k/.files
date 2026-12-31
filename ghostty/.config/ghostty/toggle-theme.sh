@@ -36,10 +36,12 @@ if [ "$preset" = bit-mage ]; then
     normal='#00b300' bright='#39ff14' activity='#006600'
     warning='#b6ff00' bell='#ffffff' border='#4b4268' selection='#2a0040'
     selection_fg=$fg
+    clock_ink=$accent date_ink=$bright clock_mode=$warning
 else
     bg='#1d2021' fg='#f9f5d7' accent='#fabd2f'
     normal=$fg bright=$accent activity='#3c3836'
-    warning='#fabd2f' bell='#fb4934' border='#504945' selection='#fabd2f'
+    warning='#fe8019' bell='#fb4934' border='#504945' selection='#fabd2f'
+    clock_ink=$fg date_ink=$fg clock_mode=$accent
     selection_fg=$bg
     pane_label="#{?pane_active,#[bold fg=$bg bg=$accent],#[fg=$fg bg=$bg]}$pane_label#[default]"
 fi
@@ -48,7 +50,7 @@ tmux -S "$socket" \
     set -g status-style "bg=$bg,fg=$fg" \; \
     set -g status-justify absolute-centre \; \
     set -g status-left "#[bold,bg=$accent,fg=$bg] #S " \; \
-    set -g status-right "#[bold,fg=$accent] %H:%M  #[nobold,fg=$bright]%Y-%m-%d " \; \
+    set -g status-right "#[bold,fg=$clock_ink] %H:%M  #[nobold,fg=$date_ink]%Y-%m-%d " \; \
     set -g window-status-style "bg=$bg,fg=$normal" \; \
     set -g window-status-current-style "bold,bg=$accent,fg=$bg" \; \
     set -g window-status-last-style "bg=$bg,fg=$bright" \; \
@@ -60,6 +62,6 @@ tmux -S "$socket" \
     set -g message-style "bg=$accent,fg=$bg" \; \
     set -g message-command-style "bold,bg=$bg,fg=$bright" \; \
     set -g mode-style "bold,bg=$selection,fg=$selection_fg" \; \
-    set -g clock-mode-colour "$warning" \; \
+    set -g clock-mode-colour "$clock_mode" \; \
     set -g display-panes-colour "$normal" \; \
     set -g display-panes-active-colour "$bell"
