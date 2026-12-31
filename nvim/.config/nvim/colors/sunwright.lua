@@ -1,31 +1,31 @@
--- Bit-Mage: green text on black, with violet selection and distinct semantic colors.
+-- Sunwright: cream paper, dark ink, and warm accents from Ghostty's light palette.
 
 local palette = {
-  bg = '#000000',
-  bg_dark = '#000000',
-  bg_float = '#000000',
-  bg_highlight = '#002b00',
-  bg_selection = '#2a0040',
-  bg_yellow = '#3b2e00',
-  bg_orange = '#4d2d00',
-  bg_green = '#003b00',
-  bg_blue = '#17152b',
-  bg_purple = '#2a0040',
-  bg_red = '#3b1010',
-  fg = '#00ff00',
-  fg_bright = '#ffffff',
-  fg_dim = '#39ff14',
-  green = '#00ff00',
-  green_dark = '#006600',
-  blue = '#7b68ee',
-  blue_dim = '#4b4268',
-  purple = '#bc8cff',
-  cyan = '#00ffff',
-  yellow = '#ffd700',
-  orange = '#ffaf00',
-  red = '#ff5f5f',
-  gray = '#808080',
-  contrast = '#000000',
+  bg = '#f9f5d7',
+  bg_dark = '#eee5be',
+  bg_float = '#f3ebc8',
+  bg_highlight = '#f0e5ba',
+  bg_selection = '#e6d6a2',
+  bg_yellow = '#f1e1ac',
+  bg_orange = '#f3dfbf',
+  bg_green = '#e8e8bf',
+  bg_blue = '#dfe8e2',
+  bg_purple = '#eee0d9',
+  bg_red = '#f2dac6',
+  fg = '#1d2021',
+  fg_bright = '#1d2021',
+  fg_dim = '#504945',
+  green = '#4e550d',
+  green_dark = '#65643a',
+  blue = '#173f5f',
+  blue_dim = '#205078',
+  purple = '#702653',
+  cyan = '#71382a',
+  yellow = '#755000',
+  orange = '#874200',
+  red = '#9d0006',
+  gray = '#665c54',
+  contrast = '#f9f5d7',
   white = '#ffffff',
 }
 
@@ -37,7 +37,9 @@ local function statusline_hl(group, bg, bold)
   hl(group, { fg = palette.green, bg = bg, sp = palette.green, bold = bold, overline = true, underdotted = true })
 end
 local function apply()
-  vim.g.colors_name = 'bit-mage'
+  vim.o.background = 'light'
+  vim.cmd.highlight('clear')
+  vim.g.colors_name = 'sunwright'
 
   hl('Normal', { fg = palette.fg, bg = palette.bg })
   hl('NormalNC', { fg = palette.fg_dim, bg = palette.bg })
@@ -49,7 +51,6 @@ local function apply()
   hl('CursorLine', { bg = palette.bg_highlight })
   hl('ColorColumn', { bg = palette.bg_float })
   hl('Visual', { bg = palette.bg_selection })
-  -- Bright text is reserved for active targets; surfaces remain black or deep green.
   hl('Search', { fg = palette.contrast, bg = palette.yellow, bold = true })
   hl('IncSearch', { fg = palette.contrast, bg = palette.orange, bold = true })
   hl('CurSearch', { fg = palette.contrast, bg = palette.orange, bold = true })
@@ -201,7 +202,7 @@ local function apply()
   hl('NeogitHunkHeader', { fg = palette.fg_bright, bg = palette.bg_selection, bold = true })
   hl('NeogitHunkMergeHeader', { fg = palette.fg_bright, bg = palette.bg_purple, bold = true })
 
-  -- Agentic ACP panels: use the Bit-Mage green and violet palette, not the default blue title bar.
+  -- Agentic ACP panels.
   hl('AgenticTitle', { fg = palette.fg_bright, bg = palette.bg_green, bold = true })
   hl('AgenticCodeBlockFence', { fg = palette.green })
   hl('AgenticStatusPending', { fg = palette.purple, bg = palette.bg_purple })
@@ -214,28 +215,14 @@ local function apply()
   hl('AgenticDiffDeleteWord', { fg = palette.fg_bright, bg = palette.bg_red, bold = true })
   hl('AgenticThinking', { fg = palette.fg_dim, italic = true })
 
-  -- Keep terminal applications in Neovim aligned with Ghostty's Bit-Mage palette.
-  vim.g.terminal_color_0 = '#000000'
-  vim.g.terminal_color_1 = '#ff5f5f'
-  vim.g.terminal_color_2 = '#00ff7f'
-  vim.g.terminal_color_3 = '#ffaf00'
-  vim.g.terminal_color_4 = '#7b68ee'
-  vim.g.terminal_color_5 = '#bc8cff'
-  vim.g.terminal_color_6 = '#00ffff'
-  vim.g.terminal_color_7 = '#22dd22'
-  vim.g.terminal_color_8 = '#808080'
-  vim.g.terminal_color_9 = '#ff5f5f'
-  vim.g.terminal_color_10 = '#00ff00'
-  vim.g.terminal_color_11 = '#ffd700'
-  vim.g.terminal_color_12 = '#7b68ee'
-  vim.g.terminal_color_13 = '#d2a8ff'
-  vim.g.terminal_color_14 = '#00ffff'
-  vim.g.terminal_color_15 = '#ffffff'
+  -- Match the ANSI palette used by Ghostty's cream theme.
+  local ansi = {
+    '#1d2021', '#9d0006', '#874200', '#755000', '#173f5f', '#702653', '#71382a', '#f9f5d7',
+    '#504945', '#b3190b', '#a34400', '#8f3f00', '#205078', '#8f3f71', '#914834', '#ffffff',
+  }
+  for index, color in ipairs(ansi) do
+    vim.g['terminal_color_' .. (index - 1)] = color
+  end
 end
-
-vim.api.nvim_create_autocmd({ 'ColorScheme', 'VimEnter' }, {
-    group = vim.api.nvim_create_augroup('bit_mage_theme', { clear = true }),
-  callback = apply,
-})
 
 apply()

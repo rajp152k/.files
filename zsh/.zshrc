@@ -81,12 +81,13 @@ source $ZSH/oh-my-zsh.sh
 # You may need to manually set your language environment
 export LANG=en_US.UTF-8
 
-# Preferred editor for local and remote sessions
-if [[ -n $SSH_CONNECTION ]]; then
-  export EDITOR='vim'
+# Prefer Neovim, including over SSH when it is installed.
+if (( $+commands[nvim] )); then
+  export EDITOR=nvim
 else
-  export EDITOR='vim'
+  export EDITOR=vim
 fi
+export VISUAL=$EDITOR
 
 # Compilation flags
 # export ARCHFLAGS="-arch $(uname -m)"

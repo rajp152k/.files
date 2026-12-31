@@ -8,7 +8,9 @@ require 'kickstart.plugins.telescope'
 require 'kickstart.plugins.lspconfig'
 require 'kickstart.plugins.treesitter'
 
--- Local Markdown, Autolith, Neogit, and theme configuration.
+-- Local Markdown, Autolith, and Neogit configuration.
 require 'custom.plugins'
+
+vim.cmd.colorscheme('sunwright')
 
 -- vim: ts=2 sts=2 sw=2 et
